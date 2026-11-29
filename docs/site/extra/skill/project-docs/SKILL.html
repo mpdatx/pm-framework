@@ -49,16 +49,35 @@ img,svg{max-width:100%}
 <nav class="side"><a class="site" href="../../../index.html">pm-framework</a>
 <ul>
 <li><a href="../../../index.html">Overview</a><ul class="children"><li><a href="../../../install.html">Install</a></li></ul></li>
-<li><a href="../../../gates.html">Waiting on you</a></li>
+<li><a href="../../../gates.html">Gates</a></li>
 <li><a href="../../../roadmap.html">Roadmap</a></li>
+<li><a href="../../../board.html">Board</a></li>
+<li><a href="../../../themes.html">Themes</a></li>
+<li><a href="../../../releases.html">Releases</a><ul class="children"><li><a href="../../../releases/0.12.0.html">pm-framework 0.12.0</a></li><li><a href="../../../releases/0.11.0.html">pm-framework 0.11.0</a></li><li><a href="../../../releases/0.10.0.html">pm-framework 0.10.0</a></li></ul></li>
+<li><a href="../../../changelog.html">Changelog</a></li>
 <li><a href="../../../backlog.html">Backlog</a></li>
 <li><a href="../../../product.html">Product</a></li>
 <li><a href="../../../architecture.html">Architecture</a></li>
 <li><a href="../../../decisions.html">Decisions</a></li>
 </ul>
 <h2>Specs</h2><ul>
+<li><a href="../../../superpowers/specs/2026-11-27-status-line-design.html">Status line — the current item, the next one, or the release&#x27;s state</a></li>
+<li><a href="../../../superpowers/specs/2026-10-11-themes-releases-design.html">Themes and releases — planning levels above the backlog</a></li>
+<li><a href="../../../superpowers/specs/2026-10-11-ship-release-design.html">Shipping a release — changelog, release notes, version checks</a></li>
+<li><a href="../../../superpowers/specs/2026-10-10-kanban-board-design.html">Kanban board — a live view of the workspace</a></li>
+<li><a href="../../../superpowers/specs/2026-10-10-gates-board-design.html">Gates board — what waits on the user, at a glance</a></li>
+<li><a href="../../../superpowers/specs/2026-10-09-several-agents-design.html">Several agents at once — claims, IDs and merges</a></li>
 <li><a href="../../../superpowers/specs/2026-10-02-doc-roots-design.html">Doc roots — project-docs in subfolders and monorepos</a></li>
 <li><a href="../../../superpowers/specs/2026-09-30-project-docs-design.html">project-docs — a portable documentation and work-status convention</a></li>
+</ul>
+<h2>Plans</h2><ul>
+<li><a href="../../../superpowers/plans/2026-11-27-status-line.html">Status line — implementation plan</a></li>
+<li><a href="../../../superpowers/plans/2026-10-11-themes-releases.html">Themes and releases — implementation plan</a></li>
+<li><a href="../../../superpowers/plans/2026-10-11-ship-release.html">Shipping a release — implementation plan</a></li>
+<li><a href="../../../superpowers/plans/2026-10-11-gates-board.html">Gates board — implementation plan</a></li>
+<li><a href="../../../superpowers/plans/2026-10-10-kanban-board.html">Kanban board (pmdocs 0.7.0)</a></li>
+<li><a href="../../../superpowers/plans/2026-10-09-several-agents-merges.html">Several agents, release 1 — merges (pmdocs 0.5.0)</a></li>
+<li><a href="../../../superpowers/plans/2026-10-09-several-agents-coordination.html">Several agents, release 2 — coordination (pmdocs 0.6.0)</a></li>
 </ul>
 <h2>The skill</h2><ul>
 <li><a href="SKILL.html" aria-current="page">project-docs</a></li>
@@ -78,7 +97,7 @@ img,svg{max-width:100%}
 <p class="summary">Use when setting up or migrating a project&#x27;s documentation and work tracking (architecture and product docs, backlog, decisions, roadmap, generated HTML, git-hook freshness checks), when the user asks to triage TODO.md into the backlog, or when working in a project that has docs/pmdocs.toml and its docs or work status need updating.</p>
 <p class="about">These are the project-docs skill&#x27;s own files, as installed into ~/.claude/skills/project-docs. SKILL.md is what Claude reads when the skill triggers; the convention and adoption references are loaded on demand during init and adopt.</p>
 <p class="meta source">Source: <a href="../../../../../skill/project-docs/SKILL.md"><code>skill/project-docs/SKILL.md</code></a> — outside <code>docs/</code>, rendered here for reading.</p>
-<details class="toc"><summary>On this page</summary><ul><li class="l2"><a href="#which-workflow">Which workflow</a></li><li class="l2"><a href="#init">init</a></li><li class="l2"><a href="#adopt">adopt</a></li><li class="l2"><a href="#triage">triage</a></li><li class="l2"><a href="#update">update</a></li><li class="l2"><a href="#everyday-duties">Everyday duties</a></li><li class="l2"><a href="#red-flags">Red flags</a></li></ul></details>
+<details class="toc"><summary>On this page</summary><ul><li class="l2"><a href="#which-workflow">Which workflow</a></li><li class="l2"><a href="#init">init</a></li><li class="l2"><a href="#adopt">adopt</a></li><li class="l2"><a href="#triage">triage</a></li><li class="l2"><a href="#update">update</a></li><li class="l2"><a href="#coordinate-agents">coordinate agents</a></li><li class="l2"><a href="#ship-a-release">ship a release</a></li><li class="l2"><a href="#everyday-duties">Everyday duties</a></li><li class="l2"><a href="#red-flags">Red flags</a></li></ul></details>
 
 <p>Keeps a project's architecture docs, product docs and work status current. Markdown in
 <code>docs/</code> is the source of truth. A vendored tool, <code>scripts/pmdocs.py</code>, generates the HTML
@@ -86,7 +105,7 @@ site (<code>docs/site/</code>) and <code>docs/roadmap.md</code>, validates every
 pre-commit hook (blocks on doc errors, warns on staleness) and from Claude Code hooks
 (flags stale pages while you work).</p>
 <p><code>SKILL_DIR</code> is the directory containing this file. Run the tool from the project root:
-<code>uv run scripts/pmdocs.py &lt;build|check|install-hooks|version&gt;</code>. Before <strong>init</strong> or
+<code>uv run scripts/pmdocs.py &lt;build|check|install-hooks|version|next-id|new-item|claim|now|ship|status|board&gt;</code>. Before <strong>init</strong> or
 <strong>adopt</strong>, read <code>SKILL_DIR/references/convention.md</code>.</p>
 <h2 id="which-workflow">Which workflow</h2>
 <table>
@@ -114,6 +133,14 @@ pre-commit hook (blocks on doc errors, warns on staleness) and from Claude Code 
 <td><strong>update</strong></td>
 </tr>
 <tr>
+<td>Splitting work among several agents (worktrees or subagents)</td>
+<td><strong>coordinate agents</strong></td>
+</tr>
+<tr>
+<td>Shipping a planned release (<code>docs/releases.md</code>)</td>
+<td><strong>ship a release</strong></td>
+</tr>
+<tr>
 <td>Ordinary work in a project that has <code>docs/pmdocs.toml</code></td>
 <td><strong>Everyday duties</strong></td>
 </tr>
@@ -133,14 +160,14 @@ relative to the doc root.</li>
 <li>Vendor the tool — copy the bytes exactly, they must stay LF:
 <ul>
 <li><code>SKILL_DIR/assets/pmdocs.py</code> → <code>scripts/pmdocs.py</code></li>
-<li><code>SKILL_DIR/assets/hooks/pre-commit</code> → <code>scripts/hooks/pre-commit</code></li>
+<li><code>SKILL_DIR/assets/hooks/</code> (every file) → <code>scripts/hooks/</code></li>
 </ul>
 </li>
 <li>Add the lines of <code>SKILL_DIR/assets/gitattributes</code> to <code>.gitattributes</code> (create it if
 absent; skip lines already present).</li>
 <li>Copy templates from <code>SKILL_DIR/assets/templates/</code>: <code>index.md</code>, <code>product.md</code>,
 <code>architecture.md</code>, <code>decisions.md</code>, <code>backlog.md</code>, <code>backlog-archive.md</code>, <code>gates.md</code>,
-<code>gates-archive.md</code> → <code>docs/</code>;
+<code>gates-archive.md</code>, <code>themes.md</code>, <code>releases.md</code> → <code>docs/</code>;
 <code>pmdocs.toml</code> → <code>docs/</code> with <code>PROJECT</code> replaced by the directory name; <code>TODO.md</code> → the
 project root, only if absent.</li>
 <li>Fill every <code>pmdocs:fill</code> marker from the actual code — read it; don't invent. Remove
@@ -231,7 +258,9 @@ Status: open · Added: &lt;today&gt; · Source: TODO.md
 
 &lt;What and why. Acceptance criteria as a short list. Open questions.&gt;
 </code></pre>
-<p>The next ID is one more than the highest B-number in backlog and archive. Never reuse one.</p>
+<p>Get each ID from <code>uv run scripts/pmdocs.py next-id B</code> (or add the item with
+<code>new-item &quot;Title&quot;</code> and fill it in); never count by hand — another worktree may have
+taken the next number.</p>
 </li>
 <li>
 <p>Show the drafts and the exact <code>TODO.md</code> lines they replace. <strong>Wait for approval.</strong></p>
@@ -252,8 +281,9 @@ doc root). A subfolder doc root set up before 0.4 may also have its own
 <code>.claude/settings.json</code> with pmdocs entries — remove those; the repository top's now
 holds them.</li>
 <li>Compare <code>VERSION</code> in <code>scripts/pmdocs.py</code> with <code>SKILL_DIR/assets/pmdocs.py</code>.</li>
-<li>If older: repeat init step 2, add any missing <code>.gitattributes</code> lines (init step 3),
-run <code>install-hooks</code> (idempotent), <code>build</code>, <code>check</code>.</li>
+<li>If older: repeat init step 2 (re-copy every file in <code>assets/hooks/</code>), add any missing
+<code>.gitattributes</code> lines (init step 3, which brings the new merge lines), run
+<code>install-hooks</code> (idempotent; it configures the merge drivers), <code>build</code>, <code>check</code>.</li>
 <li>Replace the project's <code>## Docs duties (project-docs)</code> section in <code>CLAUDE.md</code> with the
 current <code>SKILL_DIR/assets/claude-md-snippet.md</code> (the duties evolve with the skill);
 leave the rest of <code>CLAUDE.md</code> untouched.</li>
@@ -261,8 +291,53 @@ leave the rest of <code>CLAUDE.md</code> untouched.</li>
 delete <code>[site] nav</code> from <code>docs/pmdocs.toml</code> (an ERROR now), and propose a <code>parent:</code> for
 every page that warns &quot;no parent&quot; — one table, approved before you edit. Moving to
 0.3.0 or later: copy <code>gates.md</code> and <code>gates-archive.md</code> from the templates if absent,
-and propose gates for anything currently waiting on the user (adopt step 1's list).</li>
+and propose gates for anything currently waiting on the user (adopt step 1's list).
+Moving to 0.9.0 or later: copy <code>themes.md</code> and <code>releases.md</code> from the templates if
+absent (init step 3 brings their <code>.gitattributes</code> lines), and offer to set up themes
+and releases for the open backlog.
+Moving to 0.10.0 or later: add the new <code>.gitattributes</code> lines (init step 3), and
+offer <code>[releases] version_file</code> (the convention's &quot;Shipping a release&quot;);
+<code>docs/changelog.md</code> is generated from then on — if the project has a hand-written
+one, move it first.
+Moving to 0.12.0 or later: if <code>docs/pmdocs.toml</code> has no <code>[status]</code> table, add
+<code>[status]</code> with <code>line = false</code> (as in the template), and tell the user that
+<code>line = true</code> ends every round with the status line.</li>
 <li>Commit (<code>chore: update pmdocs to &lt;version&gt;</code>).</li>
+</ol>
+<h2 id="coordinate-agents">coordinate agents</h2>
+<p>For splitting work among subagents or among agents in separate worktrees. Read
+<code>SKILL_DIR/references/convention.md</code> &quot;Several agents&quot; first.</p>
+<ol>
+<li><code>uv run scripts/pmdocs.py status</code>: see what is already claimed and which gates wait.</li>
+<li>Give each worker one backlog item. For a worker in its own worktree, the brief says:
+claim the item first (<code>claim Bnn</code>); update the pages mapped to the code it changes in
+the same commit; add new work with <code>new-item</code> or report it. For a subagent in your
+worktree, the brief says: don't edit ledger files — report new work, decisions and
+questions for the user in the result; list the doc pages you updated or couldn't.</li>
+<li>Record what subagents report: items via <code>new-item</code>, decisions via <code>next-id D</code>, gates
+via <code>next-id G</code> (after checking <code>status</code> for one already waiting).</li>
+<li>Merge workers' branches one at a time; the ledger files merge per record and the site
+is rebuilt. Run <code>check</code>. A duplicate ID stops the merge with instructions.</li>
+<li>Before committing your own work, read the Stop hook's stale list: those pages are
+yours to update.</li>
+</ol>
+<h2 id="ship-a-release">ship a release</h2>
+<p>Read <code>SKILL_DIR/references/convention.md</code> &quot;Shipping a release&quot; first.</p>
+<ol>
+<li>Run <code>uv run scripts/pmdocs.py ship Rnn</code>. For each unfinished item it lists, ask the
+user: finish it first, or move it to the next planned release (<code>--move-to Rmm</code>;
+offer to plan one with <code>next-id R</code> if none exists).</li>
+<li>For each item it counts as Added for lack of <code>Change:</code>, propose a kind and set it
+with the user.</li>
+<li>When it drafts <code>docs/releases/&lt;version&gt;.md</code>, write the notes from the skeleton's
+lists and the items they name (the changelog gains the release's section only once
+it ships): highlights and why they matter, upgrade steps, known issues. Remove the
+<code>pmdocs:fill</code> marker.</li>
+<li>Open a gate, <code>Approve the release notes for &lt;version&gt;</code> with <code>For: Rnn</code>, and hand
+the notes to the user. Record the verdict verbatim in the gate; on a pass set the
+notes' <code>status: approved</code>, on a fail revise and ask again.</li>
+<li>Bump the version file if <code>ship</code> asks, run <code>ship Rnn</code> again, and commit.</li>
+<li>Tag with the project's own release tooling (pmdocs never tags).</li>
 </ol>
 <h2 id="everyday-duties">Everyday duties</h2>
 <ul>
@@ -273,12 +348,38 @@ commit</strong>. The post-edit hook names the pages; the Stop hook lists what is
 <code>decisions</code>) so it sits under that category in the sidebar, not under &quot;Other&quot;.</li>
 <li>Backlog: <code>in-progress</code> when you start, <code>done</code> when finished, <code>dropped</code> when
 abandoned. The hook archives closed items when <code>docs/backlog.md</code> is fully staged;
-otherwise run <code>uv run scripts/pmdocs.py check --fix</code>. Never delete items or decisions.</li>
+otherwise run <code>uv run scripts/pmdocs.py check --fix</code>. Never delete items or decisions.
+When closing an item, set <code>Change: added|changed|fixed|removed</code> (Added is the default).</li>
+<li>Themes and releases (<code>docs/themes.md</code>, <code>docs/releases.md</code>): give new work a <code>Theme:</code>
+and, when it is planned for one, a <code>Release:</code> (<code>new-item &quot;Title&quot; --theme T02 --release R03</code>). If it fits no theme, offer a new one (<code>next-id T</code>). New releases come from
+<code>next-id R</code>. Ship a release with the <strong>ship a release</strong> workflow (<code>ship Rnn</code>).</li>
+<li>Progress on an item that ships in parts: a <code>**Progress:**</code> list, one bullet per part,
+each with its state and the date it was reached (<code>shipped 2026-10-02 (D06)</code>), not a
+growing paragraph. Edit the bullet when a part changes and keep its earlier dated
+states; put reasoning in decisions. Closing may tidy the list but keeps every part and
+date (<code>references/convention.md</code>, &quot;Recording progress&quot;).</li>
+<li>New IDs (B, D, G) come from <code>uv run scripts/pmdocs.py next-id &lt;kind&gt;</code>; <code>new-item &quot;Title&quot;</code>
+adds a backlog item in one step.</li>
+<li>Before starting an item, when design starts (a brainstorm or spec) and not only when
+code does, <code>uv run scripts/pmdocs.py claim Bnn</code>. If it is refused, the
+item is someone else's: pick another or ask the user. When you stop work on it
+without finishing, or claimed the wrong item, give it back with
+<code>uv run scripts/pmdocs.py claim Bnn --release</code> (it records <code>Released:</code>).</li>
+<li>Several agents: check <code>uv run scripts/pmdocs.py status</code> before opening a gate (reuse a
+waiting one) and commit new gates promptly. As a subagent, don't edit ledger files
+(<code>docs/backlog.md</code>, <code>decisions.md</code>, <code>gates.md</code>, <code>TODO.md</code>); report what to record.</li>
+<li>If <code>[board]</code> is on in <code>docs/pmdocs.toml</code>, the user may be watching
+<code>uv run scripts/pmdocs.py board --open</code>; keep item statuses and <code>Owner:</code> truthful as you
+go, since the board shows them live. Its Gates tab shows what waits on the user: write
+gate verdicts in the <code>- date — &quot;words&quot; — pass. Checked: …</code> shape so the tab reads them.</li>
+<li>If <code>[status] line</code> is on in <code>docs/pmdocs.toml</code>, the user reads the claimed or next item
+and the release's state at the end of every round (<code>uv run scripts/pmdocs.py now</code>
+prints it): claim before starting, and close or release a claim as soon as it's true.</li>
 <li>Specs and plans: keep <code>status:</code> truthful — <code>approved</code> when the user approves,
 <code>in-progress</code> when implementation starts, <code>shipped</code> when merged. The pre-commit hook
 gives a new spec or plan without frontmatter a <code>draft</code> header; correct it.</li>
 <li>Non-obvious choices: add <code>## Dnn.</code> to <code>docs/decisions.md</code>.</li>
-<li>Never hand-edit <code>docs/site/</code> or <code>docs/roadmap.md</code>.</li>
+<li>Never hand-edit <code>docs/site/</code>, <code>docs/roadmap.md</code> or <code>docs/changelog.md</code>.</li>
 <li><code>TODO.md</code> belongs to the user. You may append (<code>- noted while doing X: …</code>); never rewrite.</li>
 <li>Capture work you discover. When a question, feedback or a finding reveals work that
 is not being done in this task, say so and offer to capture it — never drop it
@@ -300,6 +401,10 @@ gate, which goes back to <code>waiting</code>.</li>
 the user rather than waiting to be asked.</li>
 </ul>
 </li>
+<li>A merge stopped by a duplicate ID: abort it, run <code>uv run scripts/pmdocs.py renumber &lt;ID&gt;</code> on the branch whose item should move, merge again. A rebase (or a merge that
+wasn't checked) that brought one in says so after the fact: undo with
+<code>git reset --hard ORIG_HEAD</code>, renumber, and rebase or merge again. Conflict markers
+around a record are a conflict to resolve, never a reason to renumber.</li>
 <li>Before finishing: <code>uv run scripts/pmdocs.py check</code>.</li>
 </ul>
 <h2 id="red-flags">Red flags</h2>

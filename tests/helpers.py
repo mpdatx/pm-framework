@@ -6,6 +6,17 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 TOOL = REPO / "tool" / "pmdocs.py"
 HOOK = REPO / "tool" / "hooks" / "pre-commit"
+HOOKS_DIR = REPO / "tool" / "hooks"
+
+
+def vendor_hooks(root):
+    """Copy every vendored hook script into root/scripts/hooks, as the skill's init does."""
+    d = Path(root) / "scripts" / "hooks"
+    d.mkdir(parents=True, exist_ok=True)
+    for src in HOOKS_DIR.iterdir():
+        if src.is_file():
+            (d / src.name).write_bytes(src.read_bytes())
+            (d / src.name).chmod(0o755)
 
 
 def git(repo, *args, input=None, env=None):

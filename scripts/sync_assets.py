@@ -9,11 +9,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+HOOKS = ("pre-commit", "pre-merge-commit", "post-merge", "post-rewrite", "post-checkout", "merge-ledger")
 PAIRS = [
     ("tool/pmdocs.py", "skill/project-docs/assets/pmdocs.py"),
-    ("tool/hooks/pre-commit", "skill/project-docs/assets/hooks/pre-commit"),
     ("tool/pmdocs.py", "scripts/pmdocs.py"),
-    ("tool/hooks/pre-commit", "scripts/hooks/pre-commit"),
+    *((f"tool/hooks/{h}", f"skill/project-docs/assets/hooks/{h}") for h in HOOKS),
+    *((f"tool/hooks/{h}", f"scripts/hooks/{h}") for h in HOOKS),
 ]
 
 

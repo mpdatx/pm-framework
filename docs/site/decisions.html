@@ -49,16 +49,35 @@ img,svg{max-width:100%}
 <nav class="side"><a class="site" href="index.html">pm-framework</a>
 <ul>
 <li><a href="index.html">Overview</a><ul class="children"><li><a href="install.html">Install</a></li></ul></li>
-<li><a href="gates.html">Waiting on you</a></li>
+<li><a href="gates.html">Gates</a></li>
 <li><a href="roadmap.html">Roadmap</a></li>
+<li><a href="board.html">Board</a></li>
+<li><a href="themes.html">Themes</a></li>
+<li><a href="releases.html">Releases</a><ul class="children"><li><a href="releases/0.12.0.html">pm-framework 0.12.0</a></li><li><a href="releases/0.11.0.html">pm-framework 0.11.0</a></li><li><a href="releases/0.10.0.html">pm-framework 0.10.0</a></li></ul></li>
+<li><a href="changelog.html">Changelog</a></li>
 <li><a href="backlog.html">Backlog</a></li>
 <li><a href="product.html">Product</a></li>
 <li><a href="architecture.html">Architecture</a></li>
 <li><a href="decisions.html" aria-current="page">Decisions</a></li>
 </ul>
 <h2>Specs</h2><ul>
+<li><a href="superpowers/specs/2026-11-27-status-line-design.html">Status line — the current item, the next one, or the release&#x27;s state</a></li>
+<li><a href="superpowers/specs/2026-10-11-themes-releases-design.html">Themes and releases — planning levels above the backlog</a></li>
+<li><a href="superpowers/specs/2026-10-11-ship-release-design.html">Shipping a release — changelog, release notes, version checks</a></li>
+<li><a href="superpowers/specs/2026-10-10-kanban-board-design.html">Kanban board — a live view of the workspace</a></li>
+<li><a href="superpowers/specs/2026-10-10-gates-board-design.html">Gates board — what waits on the user, at a glance</a></li>
+<li><a href="superpowers/specs/2026-10-09-several-agents-design.html">Several agents at once — claims, IDs and merges</a></li>
 <li><a href="superpowers/specs/2026-10-02-doc-roots-design.html">Doc roots — project-docs in subfolders and monorepos</a></li>
 <li><a href="superpowers/specs/2026-09-30-project-docs-design.html">project-docs — a portable documentation and work-status convention</a></li>
+</ul>
+<h2>Plans</h2><ul>
+<li><a href="superpowers/plans/2026-11-27-status-line.html">Status line — implementation plan</a></li>
+<li><a href="superpowers/plans/2026-10-11-themes-releases.html">Themes and releases — implementation plan</a></li>
+<li><a href="superpowers/plans/2026-10-11-ship-release.html">Shipping a release — implementation plan</a></li>
+<li><a href="superpowers/plans/2026-10-11-gates-board.html">Gates board — implementation plan</a></li>
+<li><a href="superpowers/plans/2026-10-10-kanban-board.html">Kanban board (pmdocs 0.7.0)</a></li>
+<li><a href="superpowers/plans/2026-10-09-several-agents-merges.html">Several agents, release 1 — merges (pmdocs 0.5.0)</a></li>
+<li><a href="superpowers/plans/2026-10-09-several-agents-coordination.html">Several agents, release 2 — coordination (pmdocs 0.6.0)</a></li>
 </ul>
 <h2>The skill</h2><ul>
 <li><a href="extra/skill/project-docs/SKILL.html">project-docs</a></li>
@@ -76,7 +95,7 @@ img,svg{max-width:100%}
 <main>
 <h1>Decisions</h1>
 <p class="summary">Why project-docs is the way it is. Records are never rewritten; superseded ones are marked.</p>
-<details class="toc"><summary>On this page</summary><ul><li class="l2"><a href="#d01-vendor-the-tool-into-each-project">D01. Vendor the tool into each project</a></li><li class="l2"><a href="#d02-status-in-frontmatter-plus-a-generated-roadmap">D02. Status in frontmatter plus a generated roadmap</a></li><li class="l2"><a href="#d03-tiered-enforcement">D03. Tiered enforcement</a></li><li class="l2"><a href="#d04-exit-code-10-means-block">D04. Exit code 10 means &quot;block&quot;</a></li><li class="l2"><a href="#d05-build-from-the-index">D05. Build from the index</a></li><li class="l2"><a href="#d06-todomd-is-the-users-inbox">D06. TODO.md is the user&#x27;s inbox</a></li><li class="l2"><a href="#d07-the-tool-exempts-its-own-vendored-files">D07. The tool exempts its own vendored files</a></li><li class="l2"><a href="#d08-other-projects-consume-releases-not-the-working-tree">D08. Other projects consume releases, not the working tree</a></li><li class="l2"><a href="#d09-a-fixed-sidebar-project-pages-attach-with-parent">D09. A fixed sidebar; project pages attach with parent:</a></li><li class="l2"><a href="#d10-gates-work-waiting-on-the-user-is-recorded-once-by-id">D10. Gates: work waiting on the user is recorded once, by ID</a></li><li class="l2"><a href="#d11-doc-roots-any-folder-with-docspmdocstoml-nested-ones-own-their-subtree">D11. Doc roots: any folder with docs/pmdocs.toml; nested ones own their subtree</a></li></ul></details>
+<details class="toc"><summary>On this page</summary><ul><li class="l2"><a href="#d01-vendor-the-tool-into-each-project">D01. Vendor the tool into each project</a></li><li class="l2"><a href="#d02-status-in-frontmatter-plus-a-generated-roadmap">D02. Status in frontmatter plus a generated roadmap</a></li><li class="l2"><a href="#d03-tiered-enforcement">D03. Tiered enforcement</a></li><li class="l2"><a href="#d04-exit-code-10-means-block">D04. Exit code 10 means &quot;block&quot;</a></li><li class="l2"><a href="#d05-build-from-the-index">D05. Build from the index</a></li><li class="l2"><a href="#d06-todomd-is-the-users-inbox">D06. TODO.md is the user&#x27;s inbox</a></li><li class="l2"><a href="#d07-the-tool-exempts-its-own-vendored-files">D07. The tool exempts its own vendored files</a></li><li class="l2"><a href="#d08-other-projects-consume-releases-not-the-working-tree">D08. Other projects consume releases, not the working tree</a></li><li class="l2"><a href="#d09-a-fixed-sidebar-project-pages-attach-with-parent">D09. A fixed sidebar; project pages attach with parent:</a></li><li class="l2"><a href="#d10-gates-work-waiting-on-the-user-is-recorded-once-by-id">D10. Gates: work waiting on the user is recorded once, by ID</a></li><li class="l2"><a href="#d11-doc-roots-any-folder-with-docspmdocstoml-nested-ones-own-their-subtree">D11. Doc roots: any folder with docs/pmdocs.toml; nested ones own their subtree</a></li><li class="l2"><a href="#d12-generated-files-merge-as-ours-and-are-rebuilt">D12. Generated files merge as &quot;ours&quot; and are rebuilt</a></li><li class="l2"><a href="#d13-ledger-files-merge-per-record-with-a-pmdocs-driver">D13. Ledger files merge per record with a pmdocs driver</a></li><li class="l2"><a href="#d14-shared-state-lives-in-the-git-common-dir">D14. Shared state lives in the git common dir</a></li><li class="l2"><a href="#d15-merges-are-checked-but-not-fixed">D15. Merges are checked but not fixed</a></li><li class="l2"><a href="#d16-the-board-is-local-and-never-committed">D16. The board is local and never committed</a></li><li class="l2"><a href="#d17-themes-and-releases-keep-no-archive-specs-take-their-theme-from-their-items">D17. Themes and releases keep no archive; specs take their theme from their items</a></li><li class="l2"><a href="#d18-the-changelog-is-generated-release-notes-are-pages-and-pmdocs-never-tags">D18. The changelog is generated, release notes are pages, and pmdocs never tags</a></li></ul></details>
 
 <h2 id="d01-vendor-the-tool-into-each-project">D01. Vendor the tool into each project</h2>
 <p><strong>Context.</strong> The tool must run in every clone, worktree and machine of an adopting project.
@@ -184,6 +203,102 @@ project self-contained and makes &quot;which docs are stale&quot; unambiguous.
 <strong>Consequences.</strong> A shared library is documented by the doc root that contains it, not
 by its users. A repository-wide view across doc roots is out of scope for now. A doc root
 at the repo top behaves exactly as before.</p>
+<h2 id="d12-generated-files-merge-as-ours-and-are-rebuilt">D12. Generated files merge as &quot;ours&quot; and are rebuilt</h2>
+<p><strong>Context.</strong> <code>docs/site/</code> and <code>docs/roadmap.md</code> are committed and rebuilt by every
+commit, so any two branches that touch docs both change them and every such merge
+stopped on conflicts in HTML that nobody should resolve by hand.
+<strong>Decision.</strong> A git merge driver, <code>pmdocs-generated</code>, keeps our side and reports success;
+the site is rebuilt right after the merge (D15). <code>install-hooks</code> configures it in the
+clone, and <code>.gitattributes</code> assigns it to the generated paths.
+<strong>Why.</strong> Not stop committing the site: it is read straight from the repository without
+building, which was the original design. Not <code>merge=union</code>: it corrupts HTML. Keeping ours
+is safe because the rebuild replaces it with the right content.
+<strong>Consequences.</strong> Between the merge and the rebuild the generated files are stale; the
+rebuild is committed with the merge or staged for the next commit. A clone without the
+driver config merges them as text, as before.</p>
+<h2 id="d13-ledger-files-merge-per-record-with-a-pmdocs-driver">D13. Ledger files merge per record with a pmdocs driver</h2>
+<p><strong>Context.</strong> Every agent appends to the end of <code>docs/backlog.md</code>, <code>decisions.md</code> and
+<code>gates.md</code>, so two parallel appends always conflicted, and the hook's archive move
+rewrites both the backlog and its archive.
+<strong>Decision.</strong> <code>pmdocs-ledger</code> merges these files record by record (<code>merge-ledger</code>):
+different records, added or changed on either side, merge cleanly; only a record changed
+differently on both sides conflicts, and only that record is marked. The same new ID with
+different text is kept twice and left to the duplicate check, with a <code>renumber</code> hint.
+<strong>Why.</strong> Not <code>merge=union</code> for the backlog: a status line changed on both sides would be
+kept twice, silently. Not hand-merging: every parallel append conflicts. The driver never
+renumbers, because it cannot know which references on each side meant which item. A line
+merge remains the fallback, so a failure never loses a side.
+<strong>Consequences.</strong> Text outside any record in a ledger file makes the driver fall back to a
+line merge. <code>TODO.md</code> uses git's <code>union</code>, since it is append-only for agents (D06).</p>
+<h2 id="d14-shared-state-lives-in-the-git-common-dir">D14. Shared state lives in the git common dir</h2>
+<p><strong>Context.</strong> Agents in several worktrees of one clone each counted the next ID from their
+own checkout, so two of them took the same number, and nothing showed one agent what
+another had started.
+<strong>Decision.</strong> Shared state lives in the git common dir. ID reservations go there
+(<code>pmdocs/ids.json</code>, updated under an <code>O_EXCL</code> lock): shared by every worktree, not
+committed, no service. Claims are not stored there; they are read from the worktrees' own
+files, so they can't go stale or disagree with the backlog.
+<strong>Why.</strong> The common dir is the one place every worktree of a clone can write without a
+commit or a running process. A reservation must survive until the ID is committed
+somewhere, which only a file outside the working trees does. A claim already has a home,
+the item's <code>Owner:</code>, and a second copy would drift from it.
+<strong>Consequences.</strong> Reservations are never released, so an ID taken and not used is a gap.
+Agents in another clone are covered only by the merge-time duplicate check. A corrupt
+<code>ids.json</code> is an error naming the file, not a reset that could hand out reserved IDs again.</p>
+<h2 id="d15-merges-are-checked-but-not-fixed">D15. Merges are checked but not fixed</h2>
+<p><strong>Context.</strong> The hook used to return early during a merge, so a merge commit could
+introduce a duplicate ID, a dangling reference or conflict markers unchecked, with
+whatever generated files the merge left.
+<strong>Decision.</strong> During a merge, validation and the site rebuild run, but the automatic
+fixes (archive moves, frontmatter) do not; they wait for the next ordinary commit. A
+conflicted merge is checked by pre-commit; an automatic merge by <code>pre-merge-commit</code>, which
+only checks; <code>post-merge</code> and <code>post-rewrite</code> rebuild and stage the site. Rebase,
+cherry-pick and revert still skip the hook.
+<strong>Why.</strong> An ERROR on a merge has one right answer, but rewriting the merge result under
+the user is surprising. Files staged by <code>pre-merge-commit</code> do not reach an automatic
+merge commit (git 2.30), so the rebuild belongs after the merge.
+<strong>Consequences.</strong> After an automatic merge the rebuilt site is staged for the next
+commit, not part of the merge commit; the tool says so.</p>
+<h2 id="d16-the-board-is-local-and-never-committed">D16. The board is local and never committed</h2>
+<p><strong>Context.</strong> B13 wants a board kept open while several agents work. The site is built
+from the index on each commit, so a committed board shows only committed state, and a
+claim an agent hasn't committed would be invisible.
+<strong>Decision.</strong> The board is written to <code>docs/site/board.html</code> in every worktree of the
+clone whose own <code>pmdocs.toml</code> has the board on (a worktree on an older pmdocs would
+delete the file as a stale page and then fail to stage it), ignored through a generated
+<code>docs/site/.gitignore</code> and the clone's <code>info/exclude</code>,
+and rebuilt by the hooks that already run (post-edit, pre-commit, post-merge,
+post-rewrite and a new post-checkout) plus the <code>board</code> command. It is never committed.
+<strong>Why.</strong> It must show uncommitted claims in every worktree, which only a page written
+outside the commit can. One copy per worktree keeps the site's relative &quot;Board&quot; link
+working from <code>file://</code> in any checkout.
+<strong>Consequences.</strong> The sidebar link is dead on a code host. Every worktree holds a copy,
+rewritten on each rebuild. A human editing the backlog outside Claude isn't seen until
+the next hook or <code>board</code> run. Turning the board off removes it on the next <code>build</code>.</p>
+<h2 id="d17-themes-and-releases-keep-no-archive-specs-take-their-theme-from-their-items">D17. Themes and releases keep no archive; specs take their theme from their items</h2>
+<p><strong>Context.</strong> B18 adds two planning levels above the backlog. The backlog and gates each
+have an archive file, and the B18 draft gave specs a <code>theme:</code> of their own.
+<strong>Decision.</strong> <code>docs/themes.md</code> and <code>docs/releases.md</code> keep closed records in the file,
+like <code>decisions.md</code>. A spec's themes and releases are those of the items in its
+<code>backlog:</code> list, and a plan follows its spec.
+<strong>Why.</strong> There are only ever a handful of themes and releases, and the closed ones are
+the history these levels exist to show. A spec's own <code>theme:</code> would be a second place to
+keep in sync with its items' fields, and would need a mismatch rule.
+<strong>Consequences.</strong> A spec with no items, or whose items have no theme, is listed under
+&quot;Unthemed specs&quot;. Items are the only thing scheduled.</p>
+<h2 id="d18-the-changelog-is-generated-release-notes-are-pages-and-pmdocs-never-tags">D18. The changelog is generated, release notes are pages, and pmdocs never tags</h2>
+<p><strong>Context.</strong> B22 adds shipping a release. A changelog can be written at ship time or
+generated; notes can live in the release record or on their own page; shipping could tag.
+<strong>Decision.</strong> <code>build</code> generates <code>docs/changelog.md</code> from shipped releases and their done
+items, like the roadmap. Notes are one page per release under <code>docs/releases/</code>. <code>ship</code>
+writes the records and stops; tagging and publishing stay with each project's own
+release tooling.
+<strong>Why.</strong> One source of truth: the changelog comes from the items, history included, and
+editing an old item corrects its old entry. Curated prose stays out of the ledger file,
+so <code>releases.md</code> keeps merging record by record. Projects tag and publish in their own
+ways (this one squashes to a public branch), so a tag from pmdocs would be wrong for many.
+<strong>Consequences.</strong> A hand-written <code>docs/changelog.md</code> is an ERROR until it is moved. Items
+carry an optional <code>Change:</code>. A project ships, commits, then tags.</p>
 
 </main>
 </div>

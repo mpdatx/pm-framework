@@ -49,16 +49,35 @@ img,svg{max-width:100%}
 <nav class="side"><a class="site" href="../../../../index.html">pm-framework</a>
 <ul>
 <li><a href="../../../../index.html">Overview</a><ul class="children"><li><a href="../../../../install.html">Install</a></li></ul></li>
-<li><a href="../../../../gates.html">Waiting on you</a></li>
+<li><a href="../../../../gates.html">Gates</a></li>
 <li><a href="../../../../roadmap.html">Roadmap</a></li>
+<li><a href="../../../../board.html">Board</a></li>
+<li><a href="../../../../themes.html">Themes</a></li>
+<li><a href="../../../../releases.html">Releases</a><ul class="children"><li><a href="../../../../releases/0.12.0.html">pm-framework 0.12.0</a></li><li><a href="../../../../releases/0.11.0.html">pm-framework 0.11.0</a></li><li><a href="../../../../releases/0.10.0.html">pm-framework 0.10.0</a></li></ul></li>
+<li><a href="../../../../changelog.html">Changelog</a></li>
 <li><a href="../../../../backlog.html">Backlog</a></li>
 <li><a href="../../../../product.html">Product</a></li>
 <li><a href="../../../../architecture.html">Architecture</a></li>
 <li><a href="../../../../decisions.html">Decisions</a></li>
 </ul>
 <h2>Specs</h2><ul>
+<li><a href="../../../../superpowers/specs/2026-11-27-status-line-design.html">Status line — the current item, the next one, or the release&#x27;s state</a></li>
+<li><a href="../../../../superpowers/specs/2026-10-11-themes-releases-design.html">Themes and releases — planning levels above the backlog</a></li>
+<li><a href="../../../../superpowers/specs/2026-10-11-ship-release-design.html">Shipping a release — changelog, release notes, version checks</a></li>
+<li><a href="../../../../superpowers/specs/2026-10-10-kanban-board-design.html">Kanban board — a live view of the workspace</a></li>
+<li><a href="../../../../superpowers/specs/2026-10-10-gates-board-design.html">Gates board — what waits on the user, at a glance</a></li>
+<li><a href="../../../../superpowers/specs/2026-10-09-several-agents-design.html">Several agents at once — claims, IDs and merges</a></li>
 <li><a href="../../../../superpowers/specs/2026-10-02-doc-roots-design.html">Doc roots — project-docs in subfolders and monorepos</a></li>
 <li><a href="../../../../superpowers/specs/2026-09-30-project-docs-design.html">project-docs — a portable documentation and work-status convention</a></li>
+</ul>
+<h2>Plans</h2><ul>
+<li><a href="../../../../superpowers/plans/2026-11-27-status-line.html">Status line — implementation plan</a></li>
+<li><a href="../../../../superpowers/plans/2026-10-11-themes-releases.html">Themes and releases — implementation plan</a></li>
+<li><a href="../../../../superpowers/plans/2026-10-11-ship-release.html">Shipping a release — implementation plan</a></li>
+<li><a href="../../../../superpowers/plans/2026-10-11-gates-board.html">Gates board — implementation plan</a></li>
+<li><a href="../../../../superpowers/plans/2026-10-10-kanban-board.html">Kanban board (pmdocs 0.7.0)</a></li>
+<li><a href="../../../../superpowers/plans/2026-10-09-several-agents-merges.html">Several agents, release 1 — merges (pmdocs 0.5.0)</a></li>
+<li><a href="../../../../superpowers/plans/2026-10-09-several-agents-coordination.html">Several agents, release 2 — coordination (pmdocs 0.6.0)</a></li>
 </ul>
 <h2>The skill</h2><ul>
 <li><a href="../SKILL.html">project-docs</a></li>
@@ -78,7 +97,7 @@ img,svg{max-width:100%}
 <p class="summary">The full convention — file layout, frontmatter, backlog and decision formats, every check and its tier, and the tool&#x27;s commands. The skill loads it before init and adopt.</p>
 <p class="about">These are the project-docs skill&#x27;s own files, as installed into ~/.claude/skills/project-docs. SKILL.md is what Claude reads when the skill triggers; the convention and adoption references are loaded on demand during init and adopt.</p>
 <p class="meta source">Source: <a href="../../../../../../skill/project-docs/references/convention.md"><code>skill/project-docs/references/convention.md</code></a> — outside <code>docs/</code>, rendered here for reading.</p>
-<details class="toc"><summary>On this page</summary><ul><li class="l2"><a href="#layout">Layout</a></li><li class="l2"><a href="#doc-roots">Doc roots</a></li><li class="l2"><a href="#frontmatter-yaml-between-----lines">Frontmatter (YAML, between --- lines)</a></li><li class="l2"><a href="#the-sidebar-fixed">The sidebar (fixed)</a></li><li class="l2"><a href="#doc-map">Doc-map</a></li><li class="l2"><a href="#backlog-items">Backlog items</a></li><li class="l2"><a href="#gates">Gates</a></li><li class="l2"><a href="#decisions">Decisions</a></li><li class="l2"><a href="#inbox">Inbox</a></li><li class="l2"><a href="#checks-and-tiers">Checks and tiers</a></li><li class="l2"><a href="#tool">Tool</a></li></ul></details>
+<details class="toc"><summary>On this page</summary><ul><li class="l2"><a href="#layout">Layout</a></li><li class="l2"><a href="#doc-roots">Doc roots</a></li><li class="l2"><a href="#merges">Merges</a></li><li class="l2"><a href="#several-agents">Several agents</a></li><li class="l2"><a href="#board">Board</a></li><li class="l2"><a href="#status-line">Status line</a></li><li class="l2"><a href="#frontmatter-yaml-between-----lines">Frontmatter (YAML, between --- lines)</a></li><li class="l2"><a href="#the-sidebar-fixed">The sidebar (fixed)</a></li><li class="l2"><a href="#doc-map">Doc-map</a></li><li class="l2"><a href="#backlog-items">Backlog items</a></li><li class="l3"><a href="#recording-progress">Recording progress</a></li><li class="l2"><a href="#themes">Themes</a></li><li class="l2"><a href="#releases">Releases</a></li><li class="l3"><a href="#versioning">Versioning</a></li><li class="l2"><a href="#shipping-a-release">Shipping a release</a></li><li class="l2"><a href="#gates">Gates</a></li><li class="l2"><a href="#decisions">Decisions</a></li><li class="l2"><a href="#inbox">Inbox</a></li><li class="l2"><a href="#checks-and-tiers">Checks and tiers</a></li><li class="l2"><a href="#tool">Tool</a></li></ul></details>
 
 <h2 id="layout">Layout</h2>
 <p>The layout lives at a <strong>doc root</strong> — the repository top, or a subfolder for one project
@@ -96,11 +115,13 @@ docs/
   gates.md               questions waiting on the user, ## Gnn. records with verdicts
   gates-archive.md       answered / dropped gates (moved, never deleted)
   roadmap.md             GENERATED
+  changelog.md           GENERATED while releases.md exists
+  releases/              release notes, one page per release (&lt;version&gt;.md)
   superpowers/specs/     specs
   superpowers/plans/     plans
   site/                  GENERATED HTML, committed
 scripts/pmdocs.py        vendored tool
-scripts/hooks/pre-commit vendored git hook (core.hooksPath = scripts/hooks)
+scripts/hooks/           vendored git hooks and merge driver (core.hooksPath = scripts/hooks)
 .claude/settings.json    PostToolUse, Stop and SessionStart hooks (merged by install-hooks)
 </code></pre>
 <h2 id="doc-roots">Doc roots</h2>
@@ -126,6 +147,165 @@ for its own project; with several doc roots, their notes carry the project's
 <code>[site] title</code>.</li>
 <li><strong>Inbox, backlog, gates and roadmap are per doc root.</strong></li>
 </ul>
+<h2 id="merges">Merges</h2>
+<p>Branches that both changed docs would conflict on the generated site and on appended
+ledger records. <code>.gitattributes</code> (the lines of <code>assets/gitattributes</code>, relative to the doc
+root) assigns drivers; <code>install-hooks</code> configures them in the clone's git config.</p>
+<table>
+<thead>
+<tr>
+<th>Paths</th>
+<th>Attribute</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docs/site/**</code>, <code>docs/roadmap.md</code>, <code>docs/changelog.md</code></td>
+<td><code>merge=pmdocs-generated</code></td>
+<td>Keeps our side, no conflict; the site is rebuilt right after the merge. A file you keep by hand in <code>docs/site/</code> (a <code>CNAME</code>) also keeps ours, and is not rebuilt: re-apply theirs by hand.</td>
+</tr>
+<tr>
+<td><code>docs/backlog.md</code>, <code>backlog-archive.md</code>, <code>gates.md</code>, <code>gates-archive.md</code>, <code>decisions.md</code></td>
+<td><code>merge=pmdocs-ledger</code></td>
+<td>Merged record by record: different records merge cleanly, only a record changed differently on both sides is marked. Falls back to a line merge if the tool or its script can't run.</td>
+</tr>
+<tr>
+<td><code>/TODO.md</code></td>
+<td><code>merge=union</code></td>
+<td>Both sides' lines are kept. Only the doc root's own inbox.</td>
+</tr>
+</tbody>
+</table>
+<p>Merges are checked like commits (a duplicate ID, a dangling reference or conflict markers
+block them) but nothing is fixed during one. After an automatic merge or a rebase the
+rebuilt site is staged for your next commit. A cherry-pick or a revert does not rebuild
+it: the site stays stale until your next commit in the doc root. Conflict markers around
+a record are a conflict to resolve: edit the block, don't renumber.</p>
+<p><strong>Renumber rule.</strong> Two branches that each add the same ID (both write B15) end up with
+both records, and the merge is blocked with a duplicate error. Abort the merge
+(<code>git merge --abort</code>), run <code>uv run scripts/pmdocs.py renumber B15</code> on the branch whose
+item should move (<code>--to B20</code> to choose the new ID), commit, and merge again. It rewrites
+the heading and the references to it; mentions in prose are listed for you to check. A
+rebase is not stopped: it completes and then reports the duplicate. Undo it with
+<code>git reset --hard ORIG_HEAD</code>, renumber on the branch that added the item, and rebase again.</p>
+<h2 id="several-agents">Several agents</h2>
+<p>When several agents work in one repository at once — each in its own git worktree, or as
+subagents of one coordinator — these rules keep them from colliding. With one agent they
+change nothing.</p>
+<ol>
+<li><strong>IDs come from <code>next-id</code>.</strong> <code>uv run scripts/pmdocs.py next-id B</code> (or <code>D</code>, <code>G</code>; <code>--count N</code>) prints the next free ID after everything in every worktree's files, every local
+branch and every earlier reservation, and reserves it. <code>new-item &quot;Title&quot;</code> does that and
+appends the item skeleton. Never count IDs by hand. Reservations live in the clone's git
+dir (<code>pmdocs/ids.json</code>), shared by its worktrees; an unused ID is a gap, which is fine.</li>
+<li><strong>Claim before starting</strong>, when design starts (a brainstorm or spec), not only when
+code does: In progress means someone is working on the item, on its design or its
+code, and a claim keeps two agents from designing the same thing. The roadmap and
+board show how far the design has got: the stage (<code>spec draft</code>, <code>spec approved</code>,
+<code>plan approved</code>, <code>executing</code>) comes from the item's specs and plans.
+<code>uv run scripts/pmdocs.py claim B07</code> sets <code>Status: in-progress · Owner: &lt;branch&gt;</code> in this worktree's backlog (<code>--owner NAME</code> to name
+someone else). It is refused if another worktree or branch has the item in progress
+under a different owner; <code>--force</code> takes over abandoned work and says from whom. It
+doesn't commit; other worktrees see the claim at once anyway. To give a claim back
+(stopping, handing over, a wrong claim), <code>claim B07 --release</code> sets the item back to
+<code>open</code>, removes <code>Owner:</code> and records <code>Released: &lt;date&gt; (&lt;owner&gt;)</code>. A blocked item
+keeps its <code>Gate:</code>. Releasing another owner's claim needs <code>--force</code>.</li>
+<li><strong>Look before opening a gate.</strong> <code>uv run scripts/pmdocs.py status</code> lists, per worktree
+and branch, the claims, the items not yet on the default branch, the waiting gates,
+and conflicts (an ID used for different items, an item claimed twice). Reuse a waiting
+gate on the same question instead of opening another; commit a new gate promptly so
+the session the user answers in can see it.</li>
+<li><strong>One writer per ledger file per worktree.</strong> Subagents sharing a coordinator's
+worktree don't edit <code>docs/backlog.md</code>, <code>decisions.md</code>, <code>gates.md</code> or <code>TODO.md</code>: they
+report new work, decisions and questions in their results, and the coordinator records
+them.</li>
+<li><strong>Doc duty travels with the code.</strong> Whoever writes code updates the pages mapped to it
+in the same commit. A subagent that doesn't commit lists the pages it updated or
+couldn't; the coordinator checks the Stop hook's stale list before committing.</li>
+</ol>
+<p>Each session starts with a note listing what other worktrees have claimed and which gates
+wait there; don't start those items.</p>
+<p><strong>Example.</strong> A coordinator in the main worktree splits B07 and B08 between two workers:</p>
+<pre><code>uv run scripts/pmdocs.py status                      # nothing claimed elsewhere
+git worktree add ../app-b07 -b b07
+git worktree add ../app-b08 -b b08
+# brief each worker: &quot;In ../app-b07, run `uv run scripts/pmdocs.py claim B07` first.
+#  Update the pages mapped to the code you change in the same commit. New work you
+#  find: run `uv run scripts/pmdocs.py new-item &quot;…&quot;` (it picks a free ID) or report it.&quot;
+# … the workers commit on their branches …
+git merge b07 &amp;&amp; git merge b08                       # ledgers merge per record; the site is rebuilt
+uv run scripts/pmdocs.py check
+</code></pre>
+<p>If a merge stops on a duplicate ID anyway (an agent counted by hand, or worked in another
+clone), follow the message: abort, <code>renumber</code> on one branch, merge again.</p>
+<h2 id="board">Board</h2>
+<p>An optional live kanban board of the whole workspace, for keeping open while work
+happens. Turn it on in <code>docs/pmdocs.toml</code>:</p>
+<pre><code>[board]
+enabled = true   # default false
+refresh = 10     # seconds between reloads (at least 2)
+recent = 10      # completed items shown (at least 1)
+</code></pre>
+<ul>
+<li>
+<p><strong>What it shows.</strong> One card per backlog item, from every worktree's files (uncommitted
+edits included) and every local branch without a worktree, in its most advanced state
+anywhere: Planned (<code>open</code>), In progress (<code>in-progress</code>, and <code>blocked</code> with its gate),
+Completed (the last <code>recent</code> closed by <code>Closed:</code>, dropped ones struck through). A card
+shows its owners and where its state comes from when that isn't the default branch;
+expanded, it shows the item's text and its spec and plans with their status.
+Conflicts (one ID for two items, an item claimed twice) are listed at the top.</p>
+</li>
+<li>
+<p><strong>Gates tab.</strong> The same page has a Gates tab for what waits on the user, from the
+whole workspace. Its columns are:</p>
+<ul>
+<li><strong>Not ready</strong>: <code>Needs:</code> names a gate that is still waiting.</li>
+<li><strong>Ready to check.</strong></li>
+<li><strong>Partly checked</strong>: a waiting gate that already has a verdict line, such as a fail
+waiting for a re-check or a pass on one platform only. Its last verdict's word is
+shown.</li>
+<li><strong>Answered</strong>: the last <code>recent</code>, by their last verdict's date.</li>
+</ul>
+<p>The verdict word is read from the convention's <code>- date — &quot;words&quot; — pass. Checked: …</code>
+line, so keep that shape. A blocked item's card links to its gate's card, and a gate's
+<code>For:</code> links back.</p>
+</li>
+<li>
+<p><strong>Where it is.</strong> <code>docs/site/board.html</code> in every worktree whose own <code>pmdocs.toml</code> has
+the board on, linked as &quot;Board&quot; in the site's sidebar. It is local to the clone and never committed (D16), so the link is
+dead on a code host.</p>
+</li>
+<li>
+<p><strong>What keeps it current.</strong> Editing the backlog, gates, a spec or a plan through Claude,
+committing, merging, rebasing and switching branches rebuild it;
+<code>uv run scripts/pmdocs.py board --open</code> rebuilds and opens it by hand. The page reloads
+itself and keeps your open cards and scroll position; it says when it was built, so a
+stale board shows.</p>
+</li>
+<li>
+<p>It only reads: move a card by editing <code>docs/backlog.md</code> or <code>docs/gates.md</code>.</p>
+</li>
+</ul>
+<h2 id="status-line">Status line</h2>
+<p>An optional line at the end of every round of a Claude Code session, so the user always
+sees what is being worked on. Turn it on in <code>docs/pmdocs.toml</code>:</p>
+<pre><code>[status]
+line = true   # default false
+</code></pre>
+<p>The Stop hook then starts its message with two parts:</p>
+<ul>
+<li><strong>The item:</strong> <code>now B27 &lt;title&gt; (in progress)</code> for this worktree's claim (<code>Owner:</code> is
+this worktree's branch, as <code>claim</code> sets it), <code>(blocked on G05)</code> when it waits on a
+gate, <code>+1 more</code> for further claims; with no claim, <code>next B12 &lt;title&gt;</code>: the first open
+item in the current release, else the first open item; <code>backlog clear</code> when nothing
+is open.</li>
+<li><strong>The release:</strong> for the current release (the first planned one in
+<code>docs/releases.md</code>), <code>R08 0.12.0: 1 of 3 done</code>, <code>ready for release, 4 done, 1 dropped (ship R08)</code> once every item in it is closed, or <code>nothing scheduled</code>. Left out when no
+release is planned.</li>
+</ul>
+<p>Titles are cut to 50 characters. The line goes to the user only, never to the agent.
+<code>uv run scripts/pmdocs.py now</code> prints it, whatever the setting.</p>
 <h2 id="frontmatter-yaml-between-----lines">Frontmatter (YAML, between <code>---</code> lines)</h2>
 <p>Every page under <code>docs/</code> except generated files and <code>[paths] exclude</code> globs needs a
 <code>title</code>. Optional on any page: <code>summary</code> (shown under the title), <code>order</code> (position among
@@ -139,7 +319,7 @@ docs/-relative path). There is no <code>updated</code> field — git history is 
 <p>Every adopted project has the same sidebar, so work status is always in the same,
 prominent place. Projects cannot reorder it:</p>
 <pre><code>Overview        index.md          ↳ pages with parent: overview
-Waiting on you  gates.md
+Gates           gates.md          (always &quot;Gates&quot; here, whatever the page's title)
 Roadmap         roadmap.md        (generated; leads with what is waiting on you)
 Backlog         backlog.md
 Product         product.md        ↳ pages with parent: product
@@ -187,10 +367,142 @@ Free prose: what and why, acceptance criteria, open questions.
 </code></pre>
 <ul>
 <li><code>Status</code> (<code>open | in-progress | blocked | done | dropped</code>) and <code>Added</code> are required.</li>
-<li><code>Spec</code>, <code>Source</code>, <code>Gate</code> and <code>Closed</code> are optional. Separator <code>·</code> (<code>|</code> also accepted).</li>
-<li>IDs are never reused; the next is max(backlog ∪ archive) + 1. <code>B7</code> and <code>B07</code> are the same item.</li>
+<li><code>Spec</code>, <code>Source</code>, <code>Gate</code>, <code>Closed</code>, <code>Theme</code>, <code>Release</code> and <code>Change</code> are optional.
+Separator <code>·</code> (<code>|</code> also accepted).</li>
+<li><code>Change: added | changed | fixed | removed</code> says what kind of change the item is, for
+the changelog; without it, it counts as Added. Set it when closing the item.</li>
+<li><code>Owner:</code> is optional: who has the item, set by <code>claim</code>; stays when the item closes.
+<code>Released: &lt;date&gt; (&lt;owner&gt;)</code> records the last time a claim was given back
+(<code>claim Bnn --release</code>).</li>
+<li>IDs are never reused; get the next one from <code>next-id B</code> (see &quot;Several agents&quot;). <code>B7</code> and
+<code>B07</code> are the same item.</li>
 <li>Work that can't proceed until the user answers a gate: <code>Status: blocked · Gate: G04</code>.</li>
 </ul>
+<h3 id="recording-progress">Recording progress</h3>
+<p>An item that ships in parts records its progress as a list, with one bullet per part,
+under a <code>**Progress:**</code> line below its what-and-why:</p>
+<pre><code>**Progress:**
+- A, measure + gzip: shipped 2026-10-02 (D106). Numbers: G14.
+- B, windowed routes: shipped 2026-10-02 (D107). Compared in G15.
+- C, server-side filtering: parked 2026-10-03 (user). See &quot;Why C is parked&quot; below.
+</code></pre>
+<ul>
+<li>Each bullet gives the part's state, the date it reached that state, and then the IDs
+of its decisions and gates.</li>
+<li>Reasoning goes in a decision (<code>## Dnn.</code>), or in a short section of the item's own,
+never in the progress line.</li>
+<li>When a part changes, edit its bullet rather than adding a sentence. Earlier states
+stay on the bullet with their dates (<code>parked 2026-10-03, resumed 2026-10-12, shipped 2026-10-15</code>), so the history survives.</li>
+<li><strong>Closing.</strong> When an item is set to <code>done</code> or <code>dropped</code>, its progress may be tidied:
+bullets merged or reworded, and reasoning moved into decisions. A tidy must
+keep every part and every dated state.</li>
+<li>An item that keeps growing parts that ship separately is usually several items:
+suggest splitting it.</li>
+</ul>
+<h2 id="themes">Themes</h2>
+<p>A theme groups backlog items that belong to one arc of work (&quot;Formula help&quot;). It has no
+dates and is not a release. Themes live in <code>docs/themes.md</code>:</p>
+<pre><code>## T02. Board
+Status: active · Added: 2026-10-11
+
+What the theme is for, and what &quot;done&quot; looks like.
+</code></pre>
+<ul>
+<li><code>Status</code>: <code>active | done | dropped</code>. Closed themes stay in the file (no archive).</li>
+<li>An item joins with <code>Theme: T02</code> on its field line, at most one theme per item.
+Membership is explicit.</li>
+<li>A spec belongs to the themes of the items in its <code>backlog:</code> list, and a plan follows
+its spec. Specs don't carry a theme.</li>
+<li><code>check</code>:
+<ul>
+<li>an unknown theme, or <code>Theme:</code> without <code>docs/themes.md</code>, is an ERROR;</li>
+<li>a done theme with unfinished items is a WARN;</li>
+<li>an active theme with no items is an INFO.</li>
+</ul>
+</li>
+<li>When a new item fits no theme, say so and offer a new one (<code>next-id T</code>).</li>
+</ul>
+<h2 id="releases">Releases</h2>
+<p>A release is a version of the project, <code>docs/releases.md</code>, <code>## Rnn. &lt;version&gt;</code>:</p>
+<pre><code>## R03. 0.9.0
+Status: planned · Added: 2026-10-11 · Target: 2026-10-20
+</code></pre>
+<ul>
+<li><code>Status</code>: <code>planned | shipped | dropped</code>. A shipped release adds <code>Shipped: YYYY-MM-DD</code>.
+<code>Target:</code> is optional. Closed releases stay in the file.</li>
+<li>An item is scheduled with <code>Release: R03</code>, at most one release per item. Moving work
+is an edit to that field. <code>new-item &quot;Title&quot; --theme T02 --release R03</code> sets both.</li>
+<li>Ship a release with <code>ship Rnn</code> (see <a href="#shipping-a-release">Shipping a release</a>).</li>
+<li><code>check</code>:
+<ul>
+<li>an unknown release, <code>Release:</code> without the file, or a shipped release without
+<code>Shipped:</code> is an ERROR;</li>
+<li>a shipped release with unfinished items, or an item scheduled for a dropped
+release, is a WARN;</li>
+<li>a planned release past its target is an INFO.</li>
+</ul>
+</li>
+<li><strong>The roadmap</strong>, once either file has records:
+<ul>
+<li><strong>Releases:</strong> each planned release with its items grouped by theme, then
+Unscheduled, then Shipped.</li>
+<li><strong>Themes:</strong> each active theme's progress, open items and specs.</li>
+</ul>
+</li>
+<li><code>status --theme T02 --release R03</code> filters, and the board has Theme and Release
+filters.</li>
+</ul>
+<h3 id="versioning">Versioning</h3>
+<ul>
+<li>Pick a scheme (semver suits most projects), and write it in the <code>releases.md</code>
+preamble with where the version lives.</li>
+<li>What bumps what:
+<ul>
+<li>a breaking change is a major bump (a minor one before 1.0);</li>
+<li>a new capability is a minor bump;</li>
+<li>a fix is a patch.</li>
+</ul>
+</li>
+<li>Bump once per release, not per change. Tag <code>v&lt;version&gt;</code>.</li>
+<li>A release's title is its version. If the version changes before shipping, edit the
+title; the ID and every <code>Release:</code> stay (rename its notes page to match).</li>
+<li>Order: ship the record, then tag. <code>ship Rnn</code> marks the release shipped; commit that,
+and your own release tooling tags <code>v&lt;version&gt;</code> from the commit.</li>
+</ul>
+<h2 id="shipping-a-release">Shipping a release</h2>
+<p>Two documents come out of a release:</p>
+<ul>
+<li><strong>The changelog</strong>, <code>docs/changelog.md</code>: complete and mechanical, for maintainers and
+upgraders. <code>build</code> generates it while <code>docs/releases.md</code> exists — never hand-edit it.
+One section per shipped release, newest first; its done items under Added, Changed,
+Fixed and Removed, each with the decisions its text mentions and the gates whose
+<code>For:</code> names it. A hand-written <code>docs/changelog.md</code> is an ERROR once <code>releases.md</code>
+exists: move it (e.g. to <code>docs/history.md</code>) so <code>build</code> can write the generated one.</li>
+<li><strong>The release notes</strong>, <code>docs/releases/&lt;version&gt;.md</code>: curated, for the people using the
+release — highlights and why they matter, upgrade steps, known issues. Frontmatter
+<code>title</code>, <code>release: Rnn</code>, <code>status: draft | approved</code>; no <code>parent:</code> needed (they sit
+under Releases). Approving them is a gate.</li>
+</ul>
+<p>An item says what kind of change it is with <code>Change: added | changed | fixed | removed</code>
+in its field line; without it, it counts as Added. Set it when closing the item.</p>
+<p><code>[releases]</code> in <code>docs/pmdocs.toml</code> names where the version lives:</p>
+<pre><code>[releases]
+version_file = &quot;pyproject.toml&quot;          # or package.json, or any file with a pattern
+version_pattern = 'VERSION = &quot;(.+)&quot;'     # optional; its first group is the version
+</code></pre>
+<p><code>check</code> then warns when that version is not a shipped or planned release, or is older
+than the latest shipped one.</p>
+<p><code>uv run scripts/pmdocs.py ship Rnn [--move-to Rmm]</code> ships a release in steps; each run
+stops (exit 1) at the first one not met and says what is next:</p>
+<ol>
+<li>the release is planned;</li>
+<li>no unfinished items are scheduled for it (<code>--move-to Rmm</code> moves them on);</li>
+<li>its notes page exists (the first run drafts a skeleton and links it from the record);</li>
+<li>the notes are <code>approved</code> and have no <code>pmdocs:fill</code> marker;</li>
+<li>the version file, if configured, says the release's version.</li>
+</ol>
+<p>Then it sets <code>Status: shipped · Shipped: &lt;today&gt;</code> and rebuilds, so the changelog gains
+the release. It never commits or tags.</p>
 <h2 id="gates">Gates</h2>
 <p>A gate is a question only the user can answer — an in-person look, a listening pass,
 an A/B choice, an approval, a decision. It is recorded <strong>once</strong>, in <code>docs/gates.md</code>;
@@ -287,7 +599,7 @@ description and empty sections is empty. A file with no headings counts every pa
 </tbody>
 </table>
 <p>Plan checkboxes are never read. The vendored <code>scripts/pmdocs.py</code> and
-<code>scripts/hooks/pre-commit</code> are exempt from staleness and coverage: they change on every
+<code>scripts/hooks/*</code> are exempt from staleness and coverage: they change on every
 update and are documented by pm-framework, so no <code>[[map]]</code> needs to exclude them.</p>
 <h2 id="tool">Tool</h2>
 <table>
@@ -311,12 +623,24 @@ update and are documented by pm-framework, so no <code>[[map]]</code> needs to e
 <td>Fix → check index → block (exit 10) or build from the index and stage the site.</td>
 </tr>
 <tr>
+<td><code>hook pre-merge-commit</code> / <code>hook post-merge</code> / <code>hook post-rewrite</code></td>
+<td>Git hooks for merges: check (blocks on ERROR) / rebuild and stage the site, and report errors the merge or rebase brought in (never blocks).</td>
+</tr>
+<tr>
 <td><code>hook post-edit</code> / <code>hook stop</code> / <code>hook session-start</code></td>
 <td>Claude Code hooks; never block.</td>
 </tr>
 <tr>
+<td><code>merge-ledger BASE OURS THEIRS PATH</code></td>
+<td>The ledger merge driver; git calls it, you don't.</td>
+</tr>
+<tr>
+<td><code>renumber ID [--to ID]</code></td>
+<td>Give a record a new ID and rewrite what cites it.</td>
+</tr>
+<tr>
 <td><code>install-hooks [--status|--uninstall]</code></td>
-<td><code>core.hooksPath</code> + <code>.claude/settings.json</code>.</td>
+<td><code>core.hooksPath</code>, merge drivers + <code>.claude/settings.json</code>.</td>
 </tr>
 <tr>
 <td><code>version</code></td>

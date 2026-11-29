@@ -12,7 +12,7 @@ pre-commit hook (blocks on doc errors, warns on staleness) and from Claude Code 
 (flags stale pages while you work).
 
 `SKILL_DIR` is the directory containing this file. Run the tool from the project root:
-`uv run scripts/pmdocs.py <build|check|install-hooks|version>`. Before **init** or
+`uv run scripts/pmdocs.py <build|check|install-hooks|version|next-id|new-item|claim|now|ship|status|board>`. Before **init** or
 **adopt**, read `SKILL_DIR/references/convention.md`.
 
 ## Which workflow
@@ -23,6 +23,8 @@ pre-commit hook (blocks on doc errors, warns on staleness) and from Claude Code 
 | No `docs/pmdocs.toml`; existing docs, TODO/backlog files, decision logs or doc hooks | **adopt** |
 | User asks to triage, process or groom `TODO.md` | **triage** |
 | `VERSION` in `scripts/pmdocs.py` is older than in `SKILL_DIR/assets/pmdocs.py` | **update** |
+| Splitting work among several agents (worktrees or subagents) | **coordinate agents** |
+| Shipping a planned release (`docs/releases.md`) | **ship a release** |
 | Ordinary work in a project that has `docs/pmdocs.toml` | **Everyday duties** |
 
 ## init
@@ -38,12 +40,12 @@ pre-commit hook (blocks on doc errors, warns on staleness) and from Claude Code 
    relative to the doc root.
 2. Vendor the tool — copy the bytes exactly, they must stay LF:
    - `SKILL_DIR/assets/pmdocs.py` → `scripts/pmdocs.py`
-   - `SKILL_DIR/assets/hooks/pre-commit` → `scripts/hooks/pre-commit`
+   - `SKILL_DIR/assets/hooks/` (every file) → `scripts/hooks/`
 3. Add the lines of `SKILL_DIR/assets/gitattributes` to `.gitattributes` (create it if
    absent; skip lines already present).
 4. Copy templates from `SKILL_DIR/assets/templates/`: `index.md`, `product.md`,
    `architecture.md`, `decisions.md`, `backlog.md`, `backlog-archive.md`, `gates.md`,
-   `gates-archive.md` → `docs/`;
+   `gates-archive.md`, `themes.md`, `releases.md` → `docs/`;
    `pmdocs.toml` → `docs/` with `PROJECT` replaced by the directory name; `TODO.md` → the
    project root, only if absent.
 5. Fill every `pmdocs:fill` marker from the actual code — read it; don't invent. Remove
@@ -131,7 +133,9 @@ Moves items from the user's `TODO.md` inbox into `docs/backlog.md`.
    <What and why. Acceptance criteria as a short list. Open questions.>
    ```
 
-   The next ID is one more than the highest B-number in backlog and archive. Never reuse one.
+   Get each ID from `uv run scripts/pmdocs.py next-id B` (or add the item with
+   `new-item "Title"` and fill it in); never count by hand — another worktree may have
+   taken the next number.
 4. Show the drafts and the exact `TODO.md` lines they replace. **Wait for approval.**
 5. On approval, append the entries to `docs/backlog.md` and delete exactly those lines
    from `TODO.md`. Never edit other `TODO.md` text.
@@ -146,8 +150,9 @@ Moves items from the user's `TODO.md` inbox into `docs/backlog.md`.
    `.claude/settings.json` with pmdocs entries — remove those; the repository top's now
    holds them.
 1. Compare `VERSION` in `scripts/pmdocs.py` with `SKILL_DIR/assets/pmdocs.py`.
-2. If older: repeat init step 2, add any missing `.gitattributes` lines (init step 3),
-   run `install-hooks` (idempotent), `build`, `check`.
+2. If older: repeat init step 2 (re-copy every file in `assets/hooks/`), add any missing
+   `.gitattributes` lines (init step 3, which brings the new merge lines), run
+   `install-hooks` (idempotent; it configures the merge drivers), `build`, `check`.
 3. Replace the project's `## Docs duties (project-docs)` section in `CLAUDE.md` with the
    current `SKILL_DIR/assets/claude-md-snippet.md` (the duties evolve with the skill);
    leave the rest of `CLAUDE.md` untouched.
@@ -156,7 +161,54 @@ Moves items from the user's `TODO.md` inbox into `docs/backlog.md`.
    every page that warns "no parent" — one table, approved before you edit. Moving to
    0.3.0 or later: copy `gates.md` and `gates-archive.md` from the templates if absent,
    and propose gates for anything currently waiting on the user (adopt step 1's list).
+   Moving to 0.9.0 or later: copy `themes.md` and `releases.md` from the templates if
+   absent (init step 3 brings their `.gitattributes` lines), and offer to set up themes
+   and releases for the open backlog.
+   Moving to 0.10.0 or later: add the new `.gitattributes` lines (init step 3), and
+   offer `[releases] version_file` (the convention's "Shipping a release");
+   `docs/changelog.md` is generated from then on — if the project has a hand-written
+   one, move it first.
+   Moving to 0.12.0 or later: if `docs/pmdocs.toml` has no `[status]` table, add
+   `[status]` with `line = false` (as in the template), and tell the user that
+   `line = true` ends every round with the status line.
 5. Commit (`chore: update pmdocs to <version>`).
+
+## coordinate agents
+
+For splitting work among subagents or among agents in separate worktrees. Read
+`SKILL_DIR/references/convention.md` "Several agents" first.
+
+1. `uv run scripts/pmdocs.py status`: see what is already claimed and which gates wait.
+2. Give each worker one backlog item. For a worker in its own worktree, the brief says:
+   claim the item first (`claim Bnn`); update the pages mapped to the code it changes in
+   the same commit; add new work with `new-item` or report it. For a subagent in your
+   worktree, the brief says: don't edit ledger files — report new work, decisions and
+   questions for the user in the result; list the doc pages you updated or couldn't.
+3. Record what subagents report: items via `new-item`, decisions via `next-id D`, gates
+   via `next-id G` (after checking `status` for one already waiting).
+4. Merge workers' branches one at a time; the ledger files merge per record and the site
+   is rebuilt. Run `check`. A duplicate ID stops the merge with instructions.
+5. Before committing your own work, read the Stop hook's stale list: those pages are
+   yours to update.
+
+## ship a release
+
+Read `SKILL_DIR/references/convention.md` "Shipping a release" first.
+
+1. Run `uv run scripts/pmdocs.py ship Rnn`. For each unfinished item it lists, ask the
+   user: finish it first, or move it to the next planned release (`--move-to Rmm`;
+   offer to plan one with `next-id R` if none exists).
+2. For each item it counts as Added for lack of `Change:`, propose a kind and set it
+   with the user.
+3. When it drafts `docs/releases/<version>.md`, write the notes from the skeleton's
+   lists and the items they name (the changelog gains the release's section only once
+   it ships): highlights and why they matter, upgrade steps, known issues. Remove the
+   `pmdocs:fill` marker.
+4. Open a gate, `Approve the release notes for <version>` with `For: Rnn`, and hand
+   the notes to the user. Record the verdict verbatim in the gate; on a pass set the
+   notes' `status: approved`, on a fail revise and ask again.
+5. Bump the version file if `ship` asks, run `ship Rnn` again, and commit.
+6. Tag with the project's own release tooling (pmdocs never tags).
 
 ## Everyday duties
 
@@ -168,11 +220,38 @@ Moves items from the user's `TODO.md` inbox into `docs/backlog.md`.
 - Backlog: `in-progress` when you start, `done` when finished, `dropped` when
   abandoned. The hook archives closed items when `docs/backlog.md` is fully staged;
   otherwise run `uv run scripts/pmdocs.py check --fix`. Never delete items or decisions.
+  When closing an item, set `Change: added|changed|fixed|removed` (Added is the default).
+- Themes and releases (`docs/themes.md`, `docs/releases.md`): give new work a `Theme:`
+  and, when it is planned for one, a `Release:` (`new-item "Title" --theme T02 --release
+  R03`). If it fits no theme, offer a new one (`next-id T`). New releases come from
+  `next-id R`. Ship a release with the **ship a release** workflow (`ship Rnn`).
+- Progress on an item that ships in parts: a `**Progress:**` list, one bullet per part,
+  each with its state and the date it was reached (`shipped 2026-10-02 (D06)`), not a
+  growing paragraph. Edit the bullet when a part changes and keep its earlier dated
+  states; put reasoning in decisions. Closing may tidy the list but keeps every part and
+  date (`references/convention.md`, "Recording progress").
+- New IDs (B, D, G) come from `uv run scripts/pmdocs.py next-id <kind>`; `new-item "Title"`
+  adds a backlog item in one step.
+- Before starting an item, when design starts (a brainstorm or spec) and not only when
+  code does, `uv run scripts/pmdocs.py claim Bnn`. If it is refused, the
+  item is someone else's: pick another or ask the user. When you stop work on it
+  without finishing, or claimed the wrong item, give it back with
+  `uv run scripts/pmdocs.py claim Bnn --release` (it records `Released:`).
+- Several agents: check `uv run scripts/pmdocs.py status` before opening a gate (reuse a
+  waiting one) and commit new gates promptly. As a subagent, don't edit ledger files
+  (`docs/backlog.md`, `decisions.md`, `gates.md`, `TODO.md`); report what to record.
+- If `[board]` is on in `docs/pmdocs.toml`, the user may be watching
+  `uv run scripts/pmdocs.py board --open`; keep item statuses and `Owner:` truthful as you
+  go, since the board shows them live. Its Gates tab shows what waits on the user: write
+  gate verdicts in the `- date — "words" — pass. Checked: …` shape so the tab reads them.
+- If `[status] line` is on in `docs/pmdocs.toml`, the user reads the claimed or next item
+  and the release's state at the end of every round (`uv run scripts/pmdocs.py now`
+  prints it): claim before starting, and close or release a claim as soon as it's true.
 - Specs and plans: keep `status:` truthful — `approved` when the user approves,
   `in-progress` when implementation starts, `shipped` when merged. The pre-commit hook
   gives a new spec or plan without frontmatter a `draft` header; correct it.
 - Non-obvious choices: add `## Dnn.` to `docs/decisions.md`.
-- Never hand-edit `docs/site/` or `docs/roadmap.md`.
+- Never hand-edit `docs/site/`, `docs/roadmap.md` or `docs/changelog.md`.
 - `TODO.md` belongs to the user. You may append (`- noted while doing X: …`); never rewrite.
 - Capture work you discover. When a question, feedback or a finding reveals work that
   is not being done in this task, say so and offer to capture it — never drop it
@@ -192,6 +271,11 @@ Moves items from the user's `TODO.md` inbox into `docs/backlog.md`.
     gate, which goes back to `waiting`.
   - Each session starts with a note listing open gates; raise the relevant ones with
     the user rather than waiting to be asked.
+- A merge stopped by a duplicate ID: abort it, run `uv run scripts/pmdocs.py renumber
+  <ID>` on the branch whose item should move, merge again. A rebase (or a merge that
+  wasn't checked) that brought one in says so after the fact: undo with
+  `git reset --hard ORIG_HEAD`, renumber, and rebase or merge again. Conflict markers
+  around a record are a conflict to resolve, never a reason to renumber.
 - Before finishing: `uv run scripts/pmdocs.py check`.
 
 ## Red flags

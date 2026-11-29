@@ -58,3 +58,25 @@ def test_roadmap_deterministic(repo):
 def test_roadmap_frontmatter_is_valid(repo):
     meta, _, err = pmdocs.split_frontmatter(pmdocs.render_roadmap(seeded(repo)))
     assert err is None and meta["title"] == "Roadmap" and meta["order"] == 5
+
+
+def test_the_design_stage_is_the_most_advanced_spec_or_plan():
+    s = pmdocs.design_stage
+    assert s([], []) is None and s(["shipped", "abandoned"], ["shipped"]) is None
+    assert s(["draft"], []) == "spec draft"
+    assert s(["draft", "approved"], []) == "spec approved"
+    assert s(["approved"], ["approved"]) == "plan approved"
+    assert s(["approved"], ["in-progress"]) == "executing" and s(["in-progress"], []) == "executing"
+
+
+def test_item_lines_show_the_design_stage(repo):
+    # B20: open work shows where its design stands
+    write(repo, SPEC, spec_text("approved", "backlog: [B02]\n"))
+    write(repo, "docs/backlog.md", backlog_text(
+        "## B01. Build X\nStatus: open · Spec: superpowers/specs/2026-09-01-x-design.md · Added: 2026-09-01",
+        "## B02. Also X\nStatus: open · Added: 2026-09-02",
+        "## B03. Plain\nStatus: open · Added: 2026-09-03"))
+    text = pmdocs.render_roadmap(model(repo))
+    assert "[Build X](backlog.md#b01-build-x) — [spec](superpowers/specs/2026-09-01-x-design.md) · spec approved" in text
+    assert "[Also X](backlog.md#b02-also-x) — spec approved" in text
+    assert "- **B03** [Plain](backlog.md#b03-plain)\n" in text

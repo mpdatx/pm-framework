@@ -1,0 +1,5 @@
+#!/bin/sh
+# pmdocs pre-merge-commit hook — vendored from pm-framework; do not edit, re-run the project-docs skill to update.
+# SPDX-License-Identifier: MIT — Copyright (c) 2026 Matthew Daniels — https://github.com/mpdatx/pm-framework
+# Runs the pmdocs dispatcher (pre-commit, beside this file) for git's pre-merge-commit event.
+PMDOCS_EVENT=pre-merge-commit exec sh "$(dirname "$0")/pre-commit" "$@"

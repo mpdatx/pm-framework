@@ -48,6 +48,33 @@ def test_build_cli(repo):
     assert "site up to date" in r.stdout
 
 
+def test_the_sidebar_names_the_gates_page_gates(repo):
+    # B26: the sidebar says "Gates", whatever the page's own title
+    write(repo, "docs/gates.md", "---\ntitle: Waiting on you\n---\n\n# Waiting on you\n")
+    pmdocs.build(cfg(repo))
+    nav = nav_of(read(repo, "docs/site/index.html"))
+    assert '<a href="gates.html">Gates</a>' in nav and "Waiting on you" not in nav
+    page = read(repo, "docs/site/gates.html")
+    assert "<h1>Waiting on you</h1>" in page and "<title>Waiting on you — demo</title>" in page
+    assert '<a href="gates.html" aria-current="page">Gates</a>' in nav_of(page)
+
+
+def test_a_raw_text_tag_in_prose_is_shown_as_text(repo):
+    # B25: a bare <style> (or <script>, <textarea>...) opens an element the browser reads to
+    # its closing tag, so one left in prose swallows the rest of the page as CSS or script
+    write(repo, "docs/index.md", "---\ntitle: Demo\n---\n\n"
+          'Quoted: "an unterminated <style> is scanned quickly".\n\n'
+          "<script>alert(1)</script>\n\n"
+          "<details><summary>Kept</summary>raw HTML still works</details>\n\nThe end.\n")
+    pmdocs.build(cfg(repo))
+    body = read(repo, "docs/site/index.html").split("</nav>", 1)[1]
+    for tag in ("<style", "<script>alert", "</script>\n"):
+        assert tag not in body.split("<script>(function", 1)[0], tag
+    assert "unterminated &lt;style&gt; is scanned" in body
+    assert "&lt;script&gt;alert(1)&lt;/script&gt;" in body
+    assert "<details><summary>Kept</summary>" in body and "The end." in body
+
+
 def test_links_rewritten(repo):
     write(repo, "src/a.py", "x = 1\n")
     write(repo, "docs/architecture.md", "---\ntitle: Arch\n---\n\n# Arch\n\n## Data flow\n")

@@ -49,16 +49,35 @@ img,svg{max-width:100%}
 <nav class="side"><a class="site" href="index.html">pm-framework</a>
 <ul>
 <li><a href="index.html">Overview</a><ul class="children"><li><a href="install.html">Install</a></li></ul></li>
-<li><a href="gates.html">Waiting on you</a></li>
+<li><a href="gates.html">Gates</a></li>
 <li><a href="roadmap.html">Roadmap</a></li>
+<li><a href="board.html">Board</a></li>
+<li><a href="themes.html">Themes</a></li>
+<li><a href="releases.html">Releases</a><ul class="children"><li><a href="releases/0.12.0.html">pm-framework 0.12.0</a></li><li><a href="releases/0.11.0.html">pm-framework 0.11.0</a></li><li><a href="releases/0.10.0.html">pm-framework 0.10.0</a></li></ul></li>
+<li><a href="changelog.html">Changelog</a></li>
 <li><a href="backlog.html" aria-current="page">Backlog</a></li>
 <li><a href="product.html">Product</a></li>
 <li><a href="architecture.html">Architecture</a></li>
 <li><a href="decisions.html">Decisions</a></li>
 </ul>
 <h2>Specs</h2><ul>
+<li><a href="superpowers/specs/2026-11-27-status-line-design.html">Status line — the current item, the next one, or the release&#x27;s state</a></li>
+<li><a href="superpowers/specs/2026-10-11-themes-releases-design.html">Themes and releases — planning levels above the backlog</a></li>
+<li><a href="superpowers/specs/2026-10-11-ship-release-design.html">Shipping a release — changelog, release notes, version checks</a></li>
+<li><a href="superpowers/specs/2026-10-10-kanban-board-design.html">Kanban board — a live view of the workspace</a></li>
+<li><a href="superpowers/specs/2026-10-10-gates-board-design.html">Gates board — what waits on the user, at a glance</a></li>
+<li><a href="superpowers/specs/2026-10-09-several-agents-design.html">Several agents at once — claims, IDs and merges</a></li>
 <li><a href="superpowers/specs/2026-10-02-doc-roots-design.html">Doc roots — project-docs in subfolders and monorepos</a></li>
 <li><a href="superpowers/specs/2026-09-30-project-docs-design.html">project-docs — a portable documentation and work-status convention</a></li>
+</ul>
+<h2>Plans</h2><ul>
+<li><a href="superpowers/plans/2026-11-27-status-line.html">Status line — implementation plan</a></li>
+<li><a href="superpowers/plans/2026-10-11-themes-releases.html">Themes and releases — implementation plan</a></li>
+<li><a href="superpowers/plans/2026-10-11-ship-release.html">Shipping a release — implementation plan</a></li>
+<li><a href="superpowers/plans/2026-10-11-gates-board.html">Gates board — implementation plan</a></li>
+<li><a href="superpowers/plans/2026-10-10-kanban-board.html">Kanban board (pmdocs 0.7.0)</a></li>
+<li><a href="superpowers/plans/2026-10-09-several-agents-merges.html">Several agents, release 1 — merges (pmdocs 0.5.0)</a></li>
+<li><a href="superpowers/plans/2026-10-09-several-agents-coordination.html">Several agents, release 2 — coordination (pmdocs 0.6.0)</a></li>
 </ul>
 <h2>The skill</h2><ul>
 <li><a href="extra/skill/project-docs/SKILL.html">project-docs</a></li>
@@ -76,7 +95,126 @@ img,svg{max-width:100%}
 <main>
 <h1>Backlog</h1>
 <p class="summary">Open work. Closed items move to the archive.</p>
+<details class="toc"><summary>On this page</summary><ul><li class="l2"><a href="#b10-doc-root-edge-cases-that-let-files-go-unchecked">B10. Doc-root edge cases that let files go unchecked</a></li><li class="l2"><a href="#b11-doc-root-hook-cost-in-large-monorepos">B11. Doc-root hook cost in large monorepos</a></li><li class="l2"><a href="#b12-optional-priority-and-ranking-for-backlog-items">B12. Optional priority and ranking for backlog items</a></li><li class="l2"><a href="#b16-site-and-board-theming">B16. Site and board theming</a></li><li class="l2"><a href="#b23-planning-polish-rough-edges-from-the-themes-and-releases-review">B23. Planning polish: rough edges from the themes and releases review</a></li><li class="l2"><a href="#b24-shipping-polish-rough-edges-from-the-ship-release-review">B24. Shipping polish: rough edges from the ship-release review</a></li></ul></details>
 
+<h2 id="b10-doc-root-edge-cases-that-let-files-go-unchecked">B10. Doc-root edge cases that let files go unchecked</h2>
+<p>Status: open · Added: 2026-10-04 · Source: TODO.md · Theme: T01</p>
+<p>Two gaps found in the 0.4.0 review where a file or path slips past the checks.</p>
+<ul>
+<li><strong>Only committed doc roots count.</strong> Nested-root discovery (<code>nested_doc_roots</code>,
+<code>repo_doc_roots</code>) uses tracked files only, like the git dispatcher. A new package's
+files are therefore checked by the outer root until its <code>docs/pmdocs.toml</code> is staged;
+today they are excluded by the outer root but not run by the dispatcher, so they commit
+unchecked. <code>install-hooks --status</code> lists an untracked doc root as &quot;not yet committed&quot;.</li>
+<li><strong><code>leaves_root</code> normalises first.</strong> A configured path with an interior <code>..</code>
+(<code>docs/../../x</code>) is caught: normalise with <code>posixpath.normpath</code> before checking.</li>
+<li>Done when tests cover both, including a real commit with a new, unstaged nested root
+whose broken page is blocked by the outer root.</li>
+</ul>
+<h2 id="b11-doc-root-hook-cost-in-large-monorepos">B11. Doc-root hook cost in large monorepos</h2>
+<p>Status: open · Added: 2026-10-04 · Source: TODO.md · Theme: T01</p>
+<ul>
+<li><strong>An umbrella doc root runs on every commit</strong> today, even one touching only a nested
+package. The dispatcher should skip a doc root when every staged change lies in a
+nested root (exclude nested roots from its <code>git diff --cached --quiet</code> pathspec).</li>
+<li><strong>Per-turn repository scans.</strong> Each PostToolUse/Stop/SessionStart rediscovers doc roots
+with a repository-wide <code>ls-files</code>. B10 drops the untracked scan; measure what remains
+in a large repository and cache per process, or narrow it, if it is noticeable.</li>
+<li>Done when a package-only commit doesn't run the umbrella (a test proves it), and hook
+latency on a repository with many files is measured and acceptable.</li>
+</ul>
+<h2 id="b12-optional-priority-and-ranking-for-backlog-items">B12. Optional priority and ranking for backlog items</h2>
+<p>Status: in-progress · Owner: master · Added: 2026-10-09 · Source: user request · Theme: T03 · Release: R09</p>
+<p>One project using pmdocs grew a convention on top of ours that is worth making official. Each item carries
+<code>Priority: P1</code>–<code>P4</code> in its field line (<code>Status: open · Priority: P2 · Added: …</code>). Open
+items sit in the file in the order to take them. A dated paragraph above the first
+item (&quot;Order and priority (groomed 2026-10-08): … P1 is next; P2 is …; P3 is later or
+low risk; P4 is far future&quot;) says what each level means for this project. Today pmdocs
+accepts the field (the field line is a free dict) but neither validates nor uses it.</p>
+<ul>
+<li><strong>Optional, per doc root.</strong> A project without <code>Priority:</code> behaves exactly as today.
+Decide whether a <code>[backlog]</code> table in <code>docs/pmdocs.toml</code> opts in and names the levels,
+or whether the first <code>Priority:</code> field turns it on.</li>
+<li><strong>Validation.</strong> An unknown level is an ERROR. Decide whether, once a project uses
+priorities, an open item without one is a WARN.</li>
+<li><strong>Ranking is file order.</strong> The order of items in <code>docs/backlog.md</code> is the rank, as
+that project does it; no rank numbers to renumber. Decide whether <code>check</code> warns when the
+file order contradicts the priorities (a P3 above a P1).</li>
+<li><strong>Roadmap and site.</strong> The roadmap's open list groups or sorts by priority, keeping file
+order within a level and showing each item's level. The site shows the level beside
+each backlog heading.</li>
+<li><strong>Grooming.</strong> Document the dated &quot;Order and priority (groomed …)&quot; paragraph in
+<code>references/convention.md</code> and the backlog template. Give the skill a <strong>groom</strong>
+workflow (re-rank and re-level with the user) and a triage step that asks for a level.</li>
+<li>Done when that project's backlog validates unchanged and renders its levels, a project
+without priorities is unaffected, and tests cover the error and the roadmap order.</li>
+</ul>
+<h2 id="b16-site-and-board-theming">B16. Site and board theming</h2>
+<p>Status: open · Added: 2026-10-10 · Source: user request · Theme: T02 · Release: R09</p>
+<p>User: &quot;theming - a way to not have the kanban board (and maybe even the rest of the
+site) plain black and white.&quot;</p>
+<p>Today the site's CSS (<code>CSS</code> in <code>tool/pmdocs.py</code>) has a fixed, nearly grey palette, one
+blue accent and a dark variant from <code>prefers-color-scheme</code>. The board reuses it, with
+status colour only on spec and plan badges.</p>
+<ul>
+<li><strong>The board:</strong> colour by column and status (blocked, claimed twice, new elsewhere,
+dropped), so the state reads at a glance and not only from tag text.</li>
+<li><strong>The site:</strong> a choice of palette per project. The likely form is a <code>[site] theme</code>
+key naming a built-in theme, and maybe overrides of the CSS custom properties
+(<code>--accent</code>, <code>--bg</code> and so on) in <code>docs/pmdocs.toml</code>. Dark mode must still work.</li>
+<li>Stays self-contained: no external stylesheets or fonts.</li>
+<li>Open: which built-in themes; whether a project may supply its own CSS file; whether
+the board's colours apply when the site's theme is the default.</li>
+<li>Done when a project can pick a theme, the board shows status by colour in light and
+dark mode, and the default stays readable.</li>
+</ul>
+<h2 id="b23-planning-polish-rough-edges-from-the-themes-and-releases-review">B23. Planning polish: rough edges from the themes and releases review</h2>
+<p>Status: open · Added: 2026-10-11 · Source: B18 review · Theme: T03</p>
+<p>Minor findings from B18's final review, deferred when 0.9.0 shipped. None loses work;
+each is a small wrong or confusing result.</p>
+<ul>
+<li><strong>Board filters:</strong>
+<ul>
+<li>a card whose theme was removed from <code>docs/themes.md</code> gives a blank drop-down entry;</li>
+<li>filtering hides the targets of cross-links (<code>#card-Bn</code>, <code>#gate-Gn</code>), so a link goes
+nowhere;</li>
+<li>column counts ignore the filter;</li>
+<li>gates for items not on the board are hidden.</li>
+</ul>
+</li>
+<li><strong>Consistency:</strong> the <code>B\d+</code> pattern differs between places that read item IDs; the
+SKILL's everyday duties still say &quot;New IDs (B, D, G)&quot; without T and R.</li>
+<li><strong>Escaping:</strong> a release's <code>Target:</code> date is not escaped in the site and board.</li>
+<li><strong>Bad ledgers:</strong> a duplicate theme ID lists the theme twice; a themes or releases file
+that is not UTF-8 silently skips its place in the roadmap instead of reporting it.</li>
+<li>Done when each has a test and <code>check</code> reports the duplicate and unreadable cases.</li>
+</ul>
+<h2 id="b24-shipping-polish-rough-edges-from-the-ship-release-review">B24. Shipping polish: rough edges from the ship-release review</h2>
+<p>Status: open · Added: 2026-10-12 · Source: B22 review · Theme: T03</p>
+<p>Minor findings from B22's final review, deferred when the branch merged. None loses
+work; each is a small wrong or confusing result.</p>
+<ul>
+<li><strong><code>ship</code> checks too little:</strong>
+<ul>
+<li>it skips the version check when <code>[releases]</code> is invalid, so the release is marked
+shipped before <code>check</code> blocks the commit;</li>
+<li>it marks a release shipped even when the docs have ERRORs.</li>
+</ul>
+</li>
+<li><strong>Notes links:</strong>
+<ul>
+<li>notes written before <code>ship</code> never get a link from the release record;</li>
+<li>renaming a notes page leaves the record's link broken (<code>check</code> catches it);</li>
+<li><code>renumber R</code> doesn't rewrite a notes page's <code>release:</code>.</li>
+</ul>
+</li>
+<li><strong>Reserved changelog:</strong> <code>docs/changelog.md</code> is reserved in every project, even one
+without <code>docs/releases.md</code>; a hand-written one there skips some checks and loses the
+other side's edits in a merge.</li>
+<li><strong>Skeleton:</strong> item titles go into the notes skeleton unescaped.</li>
+<li><strong>Dead code:</strong> one branch in <code>_mark_shipped</code> can never run.</li>
+<li>Done when each has a test, or a decision says why it stands.</li>
+</ul>
 
 </main>
 </div>

@@ -11,6 +11,16 @@ title = "PROJECT"
 # about = "Architecture decision records, kept beside the code in adr/."
 # paths = ["adr/*.md"]
 
+# Optional: where the project's version lives, checked against docs/releases.md (B22).
+# [releases]
+# version_file = "pyproject.toml"          # pyproject.toml and package.json need no pattern
+# version_pattern = 'VERSION = "(.+)"'     # for any other file: the first group is the version
+
+# End every Claude Code round with the claimed or next item and the release's state (B27).
+# Off by default; set line = true to turn it on.
+[status]
+line = false
+
 [paths]
 specs = "docs/superpowers/specs"
 plans = "docs/superpowers/plans"

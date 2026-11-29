@@ -1,7 +1,9 @@
 import json
 
+import pmdocs
 from helpers import commit_all, run_cli, write
 from test_drift import mapped
+from test_workspace import HEAD as BHEAD, item, ws  # noqa: F401  (ws is a fixture)
 
 
 def post_edit(cwd, file_path, payload_cwd=None):
@@ -137,3 +139,57 @@ def test_stop_empty_stdin_uses_cwd(repo):
     write(repo, "src/a.py", "1\n")
     r = run_cli(repo, "hook", "stop", input="")
     assert "src/a.py" in json.loads(r.stdout)["systemMessage"]
+
+
+def session(root):
+    r = run_cli(root, "hook", "session-start", input=json.dumps({"cwd": str(root)}))
+    assert r.returncode == 0
+    return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"] if r.stdout else ""
+
+
+def test_session_start_lists_claims_and_gates_in_other_worktrees(ws):
+    repo, wt = ws
+    write(wt, "docs/backlog.md", BHEAD + item(1, "One") + item(2, "Two", "in-progress", " · Owner: a"))
+    write(wt, "docs/gates.md", GATES)
+    ctx = session(repo)
+    assert "In other worktrees (claimed there; don't start these):\n- B2 Two (in-progress, owner: a) — ../wt-a" in ctx
+    assert "Waiting gates elsewhere:\n- G04 Pass 8: does Dry/Wet alone explain it? — ../wt-a" in ctx
+
+
+def test_session_start_does_not_repeat_what_this_worktree_says(ws):
+    # Review Focus: an idle snapshot worktree mirrors this one
+    repo, wt = ws
+    for root in (repo, wt):
+        write(root, "docs/backlog.md", BHEAD + item(1, "One", "in-progress", " · Owner: main"))
+    ctx = session(repo)
+    assert "B1 One (in-progress, owner: main)" in ctx and "In other worktrees" not in ctx
+
+
+def test_session_start_does_not_repeat_an_ownerless_copy_of_this_worktrees_claim(ws):
+    # Review Focus: .release/ shows B14 in progress with no Owner while this worktree claimed it
+    repo, wt = ws
+    write(repo, "docs/backlog.md", BHEAD + item(1, "One", "in-progress", " · Owner: main"))
+    write(wt, "docs/backlog.md", BHEAD + item(1, "One", "in-progress") + item(2, "Two", "in-progress"))
+    ctx = session(repo)
+    assert "In other worktrees (claimed there; don't start these):\n- B2 Two (in-progress) — ../wt-a" in ctx
+    assert "B1 One (in-progress) — ../wt-a" not in ctx
+
+
+def test_session_start_skips_what_a_snapshot_still_shows_but_is_settled_here(ws):
+    # Review Focus: .release/ lags; an item closed here and a gate answered here are not live
+    repo, wt = ws
+    write(wt, "docs/backlog.md", BHEAD + item(1, "One", "in-progress", " · Owner: x"))
+    write(wt, "docs/gates.md", GATES)
+    write(repo, "docs/backlog.md", BHEAD + item(1, "One", "done", " · Closed: 2026-10-10"))
+    write(repo, "docs/gates.md", GATES.replace("Status: waiting", "Status: answered"))
+    write(repo, "TODO.md", "- an idea\n")              # keeps the note non-empty
+    ctx = session(repo)
+    assert "In other worktrees" not in ctx and "Waiting gates elsewhere" not in ctx
+
+
+def test_session_start_survives_a_broken_workspace(ws, monkeypatch):
+    repo, wt = ws
+    write(repo, "docs/backlog.md", BHEAD + item(1, "One", "in-progress"))
+    monkeypatch.setattr(pmdocs, "workspace_state", lambda *a, **k: 1 / 0)
+    out = json.loads(pmdocs.hook_session_start(json.dumps({"cwd": str(repo)}), repo))
+    assert "B1 One (in-progress)" in out["hookSpecificOutput"]["additionalContext"]

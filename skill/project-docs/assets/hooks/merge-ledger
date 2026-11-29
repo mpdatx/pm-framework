@@ -1,0 +1,32 @@
+#!/bin/sh
+# pmdocs merge driver — vendored from pm-framework; do not edit, re-run the project-docs skill to update.
+# SPDX-License-Identifier: MIT — Copyright (c) 2026 Matthew Daniels — https://github.com/mpdatx/pm-framework
+#
+# git calls it as `merge-ledger %O %A %B %P` for backlog, gates and decisions files
+# (.gitattributes: merge=pmdocs-ledger). It merges record by record with the owning doc
+# root's own pmdocs, and falls back to git's line merge whenever that can't run, so a
+# merge never loses either side.
+base=$1 ours=$2 theirs=$3 path=$4
+case "$path" in
+  docs/*) root=. rel=$path ;;
+  */docs/*) root=${path%/docs/*} rel=docs/${path##*/docs/} ;;
+  *) root= ;;
+esac
+top=$(git rev-parse --show-toplevel 2>/dev/null)
+tool="$top/$root/scripts/pmdocs.py"
+if [ -n "$root" ] && [ -n "$top" ] && command -v uv >/dev/null 2>&1 \
+   && [ -f "$tool" ] && grep -q '"merge-ledger"' "$tool"; then
+  # keep OURS as it was: a crash may write it partly, or exit 1 with markers already in it
+  copy=$(mktemp 2>/dev/null) || copy="$ours.pmdocs-orig"
+  trap 'rm -f "$copy"' EXIT
+  if cp "$ours" "$copy"; then
+    uv run --quiet "$tool" merge-ledger "$base" "$ours" "$theirs" "$rel"
+    status=$?
+    [ "$status" -eq 0 ] && exit 0
+    # exit 1 is a conflict only if the tool rewrote OURS with markers; a crash can also exit 1
+    [ "$status" -eq 1 ] && ! cmp -s "$copy" "$ours" && grep -q '^<<<<<<< ' "$ours" && exit 1
+    cp "$copy" "$ours" || exit 2
+    echo "pmdocs: per-record merge of $path failed (exit $status); merging it line by line" >&2
+  fi
+fi
+git merge-file -L ours -L base -L theirs "$ours" "$base" "$theirs"

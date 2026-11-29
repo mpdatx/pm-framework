@@ -2,5 +2,21 @@
 # and the sh hook's #! line is never broken by CRLF.
 docs/site/**/*.html text eol=lf
 docs/roadmap.md text eol=lf
+docs/changelog.md text eol=lf
 scripts/pmdocs.py text eol=lf
 scripts/hooks/* text eol=lf
+# pmdocs: merges (B14). Generated files keep ours and are rebuilt after the merge; the
+# backlog, gates, decisions, themes and releases merge record by record; the inbox keeps
+# both sides' lines.
+# The drivers are configured by `scripts/pmdocs.py install-hooks`.
+docs/site/** merge=pmdocs-generated
+docs/roadmap.md merge=pmdocs-generated
+docs/changelog.md merge=pmdocs-generated
+docs/backlog.md merge=pmdocs-ledger
+docs/backlog-archive.md merge=pmdocs-ledger
+docs/gates.md merge=pmdocs-ledger
+docs/gates-archive.md merge=pmdocs-ledger
+docs/decisions.md merge=pmdocs-ledger
+docs/themes.md merge=pmdocs-ledger
+docs/releases.md merge=pmdocs-ledger
+/TODO.md merge=union

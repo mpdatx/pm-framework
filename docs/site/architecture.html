@@ -49,16 +49,35 @@ img,svg{max-width:100%}
 <nav class="side"><a class="site" href="index.html">pm-framework</a>
 <ul>
 <li><a href="index.html">Overview</a><ul class="children"><li><a href="install.html">Install</a></li></ul></li>
-<li><a href="gates.html">Waiting on you</a></li>
+<li><a href="gates.html">Gates</a></li>
 <li><a href="roadmap.html">Roadmap</a></li>
+<li><a href="board.html">Board</a></li>
+<li><a href="themes.html">Themes</a></li>
+<li><a href="releases.html">Releases</a><ul class="children"><li><a href="releases/0.12.0.html">pm-framework 0.12.0</a></li><li><a href="releases/0.11.0.html">pm-framework 0.11.0</a></li><li><a href="releases/0.10.0.html">pm-framework 0.10.0</a></li></ul></li>
+<li><a href="changelog.html">Changelog</a></li>
 <li><a href="backlog.html">Backlog</a></li>
 <li><a href="product.html">Product</a></li>
 <li><a href="architecture.html" aria-current="page">Architecture</a></li>
 <li><a href="decisions.html">Decisions</a></li>
 </ul>
 <h2>Specs</h2><ul>
+<li><a href="superpowers/specs/2026-11-27-status-line-design.html">Status line — the current item, the next one, or the release&#x27;s state</a></li>
+<li><a href="superpowers/specs/2026-10-11-themes-releases-design.html">Themes and releases — planning levels above the backlog</a></li>
+<li><a href="superpowers/specs/2026-10-11-ship-release-design.html">Shipping a release — changelog, release notes, version checks</a></li>
+<li><a href="superpowers/specs/2026-10-10-kanban-board-design.html">Kanban board — a live view of the workspace</a></li>
+<li><a href="superpowers/specs/2026-10-10-gates-board-design.html">Gates board — what waits on the user, at a glance</a></li>
+<li><a href="superpowers/specs/2026-10-09-several-agents-design.html">Several agents at once — claims, IDs and merges</a></li>
 <li><a href="superpowers/specs/2026-10-02-doc-roots-design.html">Doc roots — project-docs in subfolders and monorepos</a></li>
 <li><a href="superpowers/specs/2026-09-30-project-docs-design.html">project-docs — a portable documentation and work-status convention</a></li>
+</ul>
+<h2>Plans</h2><ul>
+<li><a href="superpowers/plans/2026-11-27-status-line.html">Status line — implementation plan</a></li>
+<li><a href="superpowers/plans/2026-10-11-themes-releases.html">Themes and releases — implementation plan</a></li>
+<li><a href="superpowers/plans/2026-10-11-ship-release.html">Shipping a release — implementation plan</a></li>
+<li><a href="superpowers/plans/2026-10-11-gates-board.html">Gates board — implementation plan</a></li>
+<li><a href="superpowers/plans/2026-10-10-kanban-board.html">Kanban board (pmdocs 0.7.0)</a></li>
+<li><a href="superpowers/plans/2026-10-09-several-agents-merges.html">Several agents, release 1 — merges (pmdocs 0.5.0)</a></li>
+<li><a href="superpowers/plans/2026-10-09-several-agents-coordination.html">Several agents, release 2 — coordination (pmdocs 0.6.0)</a></li>
 </ul>
 <h2>The skill</h2><ul>
 <li><a href="extra/skill/project-docs/SKILL.html">project-docs</a></li>
@@ -76,11 +95,11 @@ img,svg{max-width:100%}
 <main>
 <h1>Architecture</h1>
 <p class="summary">The single-file tool, how it is vendored, and how the hooks call it.</p>
-<details class="toc"><summary>On this page</summary><ul><li class="l2"><a href="#overview">Overview</a></li><li class="l2"><a href="#releases">Releases</a></li><li class="l2"><a href="#components">Components</a></li><li class="l3"><a href="#the-tool-by-section">The tool, by section</a></li><li class="l3"><a href="#doc-roots">Doc roots</a></li><li class="l3"><a href="#the-pre-commit-flow">The pre-commit flow</a></li><li class="l3"><a href="#the-installer">The installer</a></li><li class="l2"><a href="#code-pointers">Code pointers</a></li></ul></details>
+<details class="toc"><summary>On this page</summary><ul><li class="l2"><a href="#overview">Overview</a></li><li class="l2"><a href="#releases">Releases</a></li><li class="l2"><a href="#components">Components</a></li><li class="l3"><a href="#the-tool-by-section">The tool, by section</a></li><li class="l3"><a href="#doc-roots">Doc roots</a></li><li class="l3"><a href="#the-pre-commit-flow">The pre-commit flow</a></li><li class="l3"><a href="#merges">Merges</a></li><li class="l3"><a href="#workspace-several-agents">Workspace (several agents)</a></li><li class="l3"><a href="#board-b13-b15">Board (B13, B15)</a></li><li class="l3"><a href="#themes-and-releases-b18">Themes and releases (B18)</a></li><li class="l3"><a href="#design-stage-b20">Design stage (B20)</a></li><li class="l3"><a href="#shipping-b22">Shipping (B22)</a></li><li class="l3"><a href="#the-installer">The installer</a></li><li class="l2"><a href="#code-pointers">Code pointers</a></li></ul></details>
 
 <h2 id="overview">Overview</h2>
 <p><code>tool/pmdocs.py</code> is the one source of the tool. <code>scripts/sync_assets.py</code> copies it (and
-<code>tool/hooks/pre-commit</code>) byte-for-byte into <code>skill/project-docs/assets/</code> — what the skill
+<code>tool/hooks/*</code>) byte-for-byte into <code>skill/project-docs/assets/</code> — what the skill
 vendors into other projects — and into this repository's own <code>scripts/</code>, which the hooks
 here run. <code>scripts/release.py</code> tags a version and moves the release worktree
 (<code>.release/</code>) to it; <code>install.py</code> links the <em>released</em> <code>skill/project-docs/</code> into
@@ -119,7 +138,7 @@ release&quot;. Bump <code>VERSION</code> in <code>tool/pmdocs.py</code> once per
 <tbody>
 <tr>
 <td>core</td>
-<td><code>norm</code>, globs, <code>read_text</code> (BOM/CRLF), <code>load_config</code>, frontmatter</td>
+<td><code>norm</code>, globs, <code>read_text</code> (BOM/CRLF), <code>load_config</code> (its tables parsed by <code>parse_board</code>, <code>parse_releases</code> and <code>parse_status</code>, B27), frontmatter</td>
 </tr>
 <tr>
 <td>parsing</td>
@@ -143,19 +162,39 @@ release&quot;. Bump <code>VERSION</code> in <code>tool/pmdocs.py</code> once per
 </tr>
 <tr>
 <td>site</td>
-<td>markdown-it rendering, link rewriting, the fixed sidebar tree (<code>nav_groups</code>; project pages nest under a category via <code>parent:</code>), collapsible TOC, <code>[site] extra</code> pages under <code>site/extra/</code> (named groups, each page showing its group's <code>about</code> and its source path; the root README by default), <code>build</code></td>
+<td>markdown-it rendering (raw HTML passes through, except a raw-text tag such as <code>&lt;style&gt;</code> or <code>&lt;script&gt;</code>, which <code>render_body</code> shows as text so it cannot swallow the rest of the page, B25), link rewriting, the fixed sidebar tree (<code>nav_groups</code>; project pages nest under a category via <code>parent:</code>; <code>NAV_LABELS</code> names the gates page &quot;Gates&quot; whatever its title, B26), collapsible TOC, <code>[site] extra</code> pages under <code>site/extra/</code> (named groups, each page showing its group's <code>about</code> and its source path; the root README by default), <code>build</code></td>
+</tr>
+<tr>
+<td>ledger merge</td>
+<td><code>merge_ledger</code>: three-way merge of a backlog, gates or decisions file record by record (<code>cmd_merge_ledger</code>, the <code>merge-ledger</code> command)</td>
+</tr>
+<tr>
+<td>workspace</td>
+<td><code>snapshots</code> of this doc root's ledger files in every worktree and branch; <code>next_ids</code> / <code>allocate_ids</code> (reserved IDs), <code>new_item</code>, <code>claim</code> / <code>release_claim</code>, <code>claim_findings</code>, <code>workspace_state</code> / <code>format_status</code>, <code>other_worktrees_note</code> (<code>cmd_next_id</code>, <code>cmd_new_item</code>, <code>cmd_claim</code>, <code>cmd_status</code>)</td>
+</tr>
+<tr>
+<td>board</td>
+<td><code>board_cards</code> (one card per item across the workspace, <code>RANK</code>, <code>attach_specs</code>; gates via <code>gate_columns</code>, <code>verdict_lines</code>), <code>render_board</code> (its header links the roadmap and, when there is one, the gates page), <code>write_board</code> / <code>refresh_board</code> (<code>cmd_board</code>)</td>
+</tr>
+<tr>
+<td>planning</td>
+<td><code>THEMES_REL</code>/<code>RELEASES_REL</code> ledgers in <code>Model.themes</code>/<code>releases</code> (<code>Model.records</code>), the B18 rules in <code>validate</code>, <code>_roadmap_planned</code></td>
+</tr>
+<tr>
+<td>renumber</td>
+<td><code>renumber</code>: give a record a new ID and rewrite what cites it (<code>cmd_renumber</code>)</td>
 </tr>
 <tr>
 <td>hooks</td>
-<td><code>hook_pre_commit</code> (exit 10 blocks), <code>hook_post_edit</code>, <code>hook_stop</code>, <code>hook_session_start</code> (open gates and in-flight backlog items, read cheaply via <code>waiting_gates</code> / <code>_items_in</code>)</td>
+<td><code>hook_pre_commit</code> (exit 10 blocks), <code>hook_pre_merge_commit</code>, <code>hook_rebuild</code> (post-merge, post-rewrite), <code>hook_post_edit</code>, <code>hook_stop</code> (stale pages, waiting gates, inbox; with <code>[status] line</code> on, <code>status_line</code> first: the claimed or next item and the current release's state, from three ledgers and one git call; an unreadable ledger drops the parts built from it, B27), <code>hook_session_start</code> (open gates and in-flight backlog items with their owners, read cheaply via <code>waiting_gates</code> / <code>_items_in</code>, plus <code>other_worktrees_note</code>)</td>
 </tr>
 <tr>
 <td>install-hooks</td>
-<td><code>core.hooksPath</code> and <code>.claude/settings.json</code> merge/removal</td>
+<td><code>core.hooksPath</code>, the git merge drivers and <code>.claude/settings.json</code> merge/removal</td>
 </tr>
 <tr>
 <td>cli</td>
-<td>argparse; <code>cmd_*</code> dispatch; errors exit 2</td>
+<td>argparse; <code>cmd_*</code> dispatch (<code>cmd_now</code> prints <code>status_line</code>, B27); errors exit 2</td>
 </tr>
 </tbody>
 </table>
@@ -174,8 +213,18 @@ entries, one set per doc root in the repo top's settings, locate their tool via
 <h3 id="the-pre-commit-flow">The pre-commit flow</h3>
 <ol start="0">
 <li>The sh dispatcher (<code>scripts/hooks/pre-commit</code>) runs, from each doc root a commit
-touches, that root's <code>scripts/pmdocs.py hook pre-commit</code>. It blocks if any returns 10.</li>
-<li>Skip on <code>PMDOCS_SKIP=1</code> or mid-merge/rebase.</li>
+touches, that root's <code>scripts/pmdocs.py hook pre-commit</code>. It blocks if any returns 10.
+The same dispatcher serves <code>pre-merge-commit</code>, <code>post-merge</code>, <code>post-rewrite</code> and
+<code>post-checkout</code>: each is a short wrapper that sets <code>PMDOCS_EVENT</code> and runs it (an
+unset event means pre-commit). A doc root whose vendored tool predates the event (no
+<code>&quot;&lt;event&gt;&quot;</code> in its <code>scripts/pmdocs.py</code>) is skipped, not failed. <code>post-checkout</code> only
+rebuilds the board, so a doc root without a <code>[board]</code> line in its <code>pmdocs.toml</code> is
+skipped before Python starts; otherwise it runs unless git passed two different
+commits between which its files didn't change. So it runs after <code>git worktree add</code>
+(the old commit is null), <code>git switch -c</code> and a restored file (both commits the same).</li>
+<li>Skip on <code>PMDOCS_SKIP=1</code>, or during a rebase, cherry-pick or revert (<code>_replaying</code>;
+post-rewrite rebuilds after a rebase; see Merges for cherry-pick and revert). A merge (<code>MERGE_HEAD</code>) is not skipped, but runs no
+fixes: no archive moves, no frontmatter (D15). Everything after this still runs.</li>
 <li>Apply fixes to files the user has fully staged; stage the fixed files.</li>
 <li>Export the index's <code>docs/</code> and <code>TODO.md</code> to a temp dir; validate there.</li>
 <li>Any ERROR → exit 10 (the sh hook turns that into a blocked commit). Validation
@@ -186,6 +235,253 @@ guards that <code>check</code> and the hook agree.</li>
 <code>roadmap.md</code> back, deleting only generated files that are no longer produced — any
 other file in <code>docs/site/</code> is left alone — and stage exactly those paths.</li>
 </ol>
+<h3 id="merges">Merges</h3>
+<p>Branches that both changed docs would otherwise stop on the generated site and on
+appended backlog items (D12, D13). <code>.gitattributes</code> (from the skill's
+<code>assets/gitattributes</code>, relative to the doc root) names two drivers and <code>union</code> for the
+inbox: <code>docs/site/**</code> and <code>docs/roadmap.md</code> use <code>pmdocs-generated</code>; <code>backlog.md</code>,
+<code>backlog-archive.md</code>, <code>gates.md</code>, <code>gates-archive.md</code> and <code>decisions.md</code> use
+<code>pmdocs-ledger</code>; <code>/TODO.md</code> uses git's <code>union</code> (append-only for agents, D06). Every
+pattern is anchored to the doc root: a pattern with a slash already is, and the leading
+<code>/</code> keeps <code>union</code> off any other <code>TODO.md</code> deeper in the tree. <code>docs/site/**</code> also keeps
+ours for files kept by hand in <code>docs/site/</code> (a <code>CNAME</code>, say), and the rebuild does not
+restore those: a both-sides change to one stays ours, silently, and theirs must be
+re-applied by hand.</p>
+<p><strong>Drivers are clone config, not committed.</strong> <code>install-hooks</code> writes them with
+<code>git config</code> (<code>set_merge_drivers</code>), so every worktree of the clone shares them;
+<code>--uninstall</code> removes them with the last doc root. <code>pmdocs-generated</code> is <code>true</code>: keep
+ours and report success, because the site is rebuilt right after. <code>pmdocs-ledger</code> is one
+line of sh:
+<code>f=&quot;$(git rev-parse --show-toplevel)/&lt;hooks path&gt;/merge-ledger&quot;; if [ -f &quot;$f&quot; ]; then sh &quot;$f&quot; %O %A %B %P; else echo … &gt;&amp;2; git merge-file -L ours -L base -L theirs %A %O %B; fi</code>
+(<code>ledger_script</code>; an absolute <code>core.hooksPath</code> is written as is). git runs it with
+<code>sh -c</code> from the top of the worktree being merged, after replacing <code>%O %A %B</code> with the
+temp files' names and <code>%P</code> with the path, shell-quoted, and <code>%%</code> with <code>%</code>; so the hooks
+path is escaped for both. <code>--show-toplevel</code> resolves to the linked worktree inside one.
+The fallback is in the command, not the script, because the script can be missing when
+git runs it (a checkout that predates it, a removed doc root): <code>sh &lt;missing&gt;</code> exits 127
+and git keeps ours alone, losing theirs. The ledger driver is configured only if
+<code>&lt;hooks path&gt;/merge-ledger</code> exists; otherwise any existing one is removed and
+<code>install-hooks</code> says the ledger files merge line by line until the doc root is updated
+(<code>--status</code> then reports <code>merge drivers: missing</code>). A clone where <code>install-hooks</code> never
+ran ignores the attributes and merges as text, as before.</p>
+<p><strong><code>merge-ledger</code> merges per record</strong> (<code>merge_ledger</code>; records come from <code>parse_items</code>
+with the file's heading pattern, keyed by ID). The text before the first record merges
+with <code>git merge-file</code>. For each ID, present on both sides: identical, or changed on one
+side only, takes the changed side; changed differently on both is a conflict, and only
+that record gets <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; ours</code> markers. Present on one side: kept if new, a conflict if
+the other side deleted it (or archived it) while this one changed it. The same new ID
+with different text on both sides keeps both, ours first, and exits 0: the driver cannot
+know which references meant which item, so the merge is stopped later by the duplicate
+check, which names <code>renumber</code> (<code>MERGE_DUPLICATE_HINT</code>). A file with conflict markers gets
+no duplicate findings (<code>validate</code>), since a conflicted record's block holds its heading on
+both sides: the markers are the error to fix, not the ID. Order is ours; a record new on one
+side goes after its nearest already-placed predecessor from its own side, and after any of
+the other side's records that directly follow that predecessor, or first if it has none
+(an item added at the top stays at the top). A reordering on one side only wins; both
+sides reordering keeps ours and prints a note. Text outside any record (a stray <code>## Notes</code>,
+an H1 after the records) would be dropped, so <code>merge-ledger</code> fails with exit 2 and the
+wrapper falls back to a line merge. Exit 1 is a conflict.</p>
+<p><strong>The sh wrapper never loses a side.</strong> <code>tool/hooks/merge-ledger</code> finds the owning doc
+root's own <code>scripts/pmdocs.py</code> from the path git passes, copies OURS first, then runs the
+tool. Exit 0 is clean. Exit 1 is trusted as a conflict only if OURS changed and now holds a
+<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; </code> line, since a crash can also exit 1. Anything else (no <code>uv</code>, an old tool
+without <code>merge-ledger</code>, a crash, exit 2) restores OURS and runs <code>git merge-file</code>, which
+reports statuses 1-127 as conflict counts.</p>
+<p><strong>Checking and rebuilding.</strong> A merge stopped by conflicts is concluded with <code>git commit</code>,
+so pre-commit runs with <code>MERGE_HEAD</code> set: it checks everything, builds the site and
+stages it, but fixes nothing (D15). An automatic merge never reaches pre-commit; git runs
+<code>pre-merge-commit</code> instead. That hook (<code>hook_pre_merge_commit</code>) only checks and blocks on
+ERROR with exit 10: files staged inside it do not reach the merge commit (verified on git
+2.30), and <code>MERGE_HEAD</code> is absent while it runs. So <code>post-merge</code> and <code>post-rewrite</code>
+(<code>hook_rebuild</code>) rebuild from the index and stage exactly the site and roadmap, print that
+the site goes into the next commit, and never block. A rebase, a fast-forward or a
+<code>--no-verify</code> merge lands unchecked, so <code>hook_rebuild</code> also reports any ERROR in the index
+(<code>doc_findings</code>) and says the next commit is blocked until it is fixed; a duplicate ID
+gets <code>LANDED_DUPLICATE_HINT</code>, worded for after the fact (undo with
+<code>git reset --hard ORIG_HEAD</code>, renumber, merge or rebase again). <code>post-rewrite amend</code> is
+skipped because the amend already ran pre-commit. git runs no <code>post-rewrite</code> for a
+cherry-pick or a revert, and pre-commit skips them: their commits carry the site as it
+was, stale until the next commit that touches the doc root rebuilds it.</p>
+<p><strong>Duplicate IDs.</strong> <code>renumber Bnn [--to Bmm]</code> (run on one branch, before merging or
+rebasing again) rewrites the heading, the field lines that cite the ID (<code>For:</code>, <code>Gate:</code>, a
+decision's <code>Status:</code>), spec frontmatter <code>backlog:</code> and <code>gates:</code>, and links to the
+heading's anchor. Other mentions, including in free-text field lines such as <code>Source:</code>,
+are listed for review, not rewritten. It refuses when the ID appears more than once in the
+checkout: during a merge (<code>MERGE_HEAD</code>) it says to abort; otherwise to undo with
+<code>git reset --hard ORIG_HEAD</code> if a merge or rebase just brought both in, and renumber on one
+of the two branches. Without <code>--to</code>, the new ID comes from <code>allocate_ids</code> (see Workspace).</p>
+<h3 id="workspace-several-agents">Workspace (several agents)</h3>
+<p>Agents in several worktrees of one clone share IDs, claims and gates (B14, D14). The
+<code># === workspace ===</code> section reads them without any service:</p>
+<ul>
+<li><strong><code>snapshots(root, branches)</code></strong> gives this doc root's ledger files (backlog, archive,
+gates, gates archive, decisions) as each place has them. Worktrees come from
+<code>git worktree list --porcelain</code>, this one first; a worktree whose directory is gone
+(deleted, not pruned) or a bare entry is skipped, and a detached one is labelled
+<code>(detached)</code>. Their working-tree files are read, uncommitted edits included. With
+<code>branches</code>, every local branch that no worktree has checked out is read at its tip,
+all files in one <code>git cat-file --batch</code> (<code>read_blobs</code>). Branch tips are read only by
+<code>next-id</code>, <code>new-item</code>, <code>renumber</code>, <code>claim</code> and <code>status</code>; the SessionStart hook passes
+<code>branches=False</code>.</li>
+<li><strong><code>next_ids(root, kind, count)</code></strong> returns one more than the highest ID of that kind in
+any snapshot or earlier reservation, and records the new highest in
+<code>&lt;git common dir&gt;/pmdocs/ids.json</code> (<code>{&quot;&lt;doc root prefix&gt;&quot;: {&quot;B&quot;: n, …}}</code>, written to a
+temp file and replaced) before returning. The snapshots are read before the lock is
+taken, since git is slow: an ID another <code>next-id</code> hands out meanwhile is in the
+reservations, which are read under the lock. The file is guarded by <code>ids.json.lock</code>,
+created with <code>O_CREAT|O_EXCL</code>; a caller waits up to <code>LOCK_WAIT</code> (5 s) and is then told
+the lock is busy, and a lock older than <code>LOCK_STALE</code> (30 s) is taken as left by a crash
+and removed. A lock that can't be created at all is an error once the wait runs out. An
+<code>ids.json</code> that isn't valid JSON or isn't <code>{prefix: {kind: int}}</code> is an error naming the
+file, never a reset. <code>allocate_ids</code> uses it inside a git work tree and counts this
+checkout outside one; <code>new_item</code> and <code>renumber</code> call <code>allocate_ids</code>. The <code>next-id</code>,
+<code>claim</code> and <code>status</code> commands say they need a git work tree outside one (<code>need_git</code>).</li>
+<li><strong><code>claim(cfg, id, owner, force)</code></strong> writes <code>Status: in-progress · Owner: &lt;owner&gt;</code> (the
+branch by default, the worktree's directory name when detached) into this worktree's
+<code>docs/backlog.md</code> only, and never commits. A rival is the same ID in another worktree
+or branch tip, <code>in-progress</code> or <code>blocked</code>, with a non-empty <code>Owner:</code> different from
+ours; an <code>in-progress</code> item with no <code>Owner:</code> (an idle snapshot worktree such as
+<code>.release/</code>, or work started before 0.6) is not one. Rivals refuse the claim unless
+<code>--force</code>, which reports whose claim it took. <code>check</code> WARNs (<code>claim_findings</code>) on an
+<code>in-progress</code> item without <code>Owner:</code> when the repository has more than one worktree.
+<code>claim --release</code> (<code>release_claim</code>, B21) gives a claim back: an in-progress or blocked
+item goes to <code>open</code>, loses <code>Owner:</code> (<code>_drop_field</code>) and gets <code>Released: &lt;date&gt; (&lt;owner&gt;)</code>;
+a blocked item keeps <code>Gate:</code>. Another owner's claim needs <code>--force</code>.</li>
+<li><strong><code>workspace_state(root, branches)</code></strong> gives a <code>Place</code> per snapshot: its active items
+(in-progress or blocked), its items the default branch (origin's HEAD, else <code>main</code>,
+else <code>master</code>) lacks, and its waiting gates; plus conflicts between places (an ID used
+for different titles among new items; one item claimed under different non-empty
+owners — an ownerless copy is no claim). <code>status</code> prints it (<code>format_status</code>). The
+SessionStart hook's <code>other_worktrees_note</code> uses it with <code>branches=False</code> and leaves out
+what this worktree has settled or already says: any gate it has (waiting, answered or
+archived), any item it has closed, and its own claims as another worktree repeats them
+(same <code>Owner:</code>, or none). An idle snapshot such as <code>.release/</code> lags this worktree, so
+its copies would otherwise show as live. Any error there drops the section, never the
+note. <code>status</code> shows each place as it is, the snapshot's stale gates included.</li>
+</ul>
+<h3 id="board-b13-b15">Board (B13, B15)</h3>
+<p>An optional live kanban page of the whole workspace (<code>[board]</code> in <code>docs/pmdocs.toml</code>,
+<code>Config.board</code>; bad settings are <code>check</code> ERRORs and leave it off). It is local and never
+committed (D16). The <code># === board ===</code> section:</p>
+<ul>
+<li><strong><code>_board_places</code></strong> reads <code>snapshots(root, strict=False)</code>: a place whose ledger file
+isn't UTF-8 or whose backlog, gates or their archives have conflict markers is left
+out and named in the page's header (<code>next-id</code>, <code>claim</code> and <code>status</code> stay strict).
+Places are ordered
+for tie-breaks (the default branch's place, the main worktree, other worktrees by
+label, branches by name) and labelled relative to the main worktree (the common dir's
+parent), so every worktree's copy reads the same.</li>
+<li><strong><code>board_cards</code></strong> groups backlog and archive items by ID. The winning copy has the
+highest <code>RANK</code> (done/dropped 2, in-progress/blocked 1, open 0; an unknown status counts
+as open), ties going to the earlier place, so a lagging snapshot can't drag a finished
+item back. Columns follow the winner's status; Completed keeps the <code>recent</code> newest by
+<code>Closed:</code> and counts the rest. A card lists its active copies' owners (two or more →
+&quot;claimed twice&quot;, a conflict) and the winner's place when it isn't place 0. An ID the
+default branch lacks, used for different titles, becomes one card per title, flagged.
+<code>attach_specs</code> adds the item's <code>Spec:</code> and every spec whose <code>backlog:</code> lists it, read
+from the worktrees' files (<code>_frontmatters</code>), with the plans whose <code>spec:</code> names each.</li>
+<li><strong>Gates (B15).</strong> <code>board_cards</code> also groups the gates and gates-archive records by ID.
+<code>gate_columns</code> picks each one's winning copy (<code>_gate_card</code>): answered or dropped rank 2,
+waiting with a verdict line 1, waiting without 0, with ties going to the earlier place.
+It then sorts the gates into Not ready (<code>Needs:</code> names a still-waiting gate, not
+itself), Ready to check, Partly checked (waiting with a verdict) and Answered (the
+<code>recent</code> newest by their last verdict's date, else <code>Asked:</code>). <code>verdict_lines</code> reads
+each <code>- YYYY-MM-DD</code> line, with its continuation lines (as a Markdown list item), and
+its pass, fail or unclear word: straight after <code>&quot; —</code>, else after the first quoted span. A gate card lists the items
+blocked on it. <code>_split_titles</code> gives items and gates the same one-ID-two-titles rule.</li>
+<li><strong><code>render_board</code></strong> writes one self-contained page with a Work and a Gates view (tab
+buttons, hidden until the script runs; without it both views show): the site's CSS
+plus <code>BOARD_CSS</code>, and <code>BOARD_JS</code>, which reloads every <code>refresh</code> seconds unless paused,
+keeps the tab, open cards, scroll position and the pause in <code>sessionStorage</code> (works
+from <code>file://</code>), and switches tabs on links to a card in the other view (not on
+ctrl, meta, shift or middle clicks). A blocked card links its gate's card, or, with
+no card, the gate on the gates page or the gates archive page (<code>Card.gate_archived</code>).
+A gate's <code>For:</code> that names no item shows as plain text.</li>
+<li><strong><code>write_board</code></strong> renders once and writes <code>docs/site/board.html</code> into every worktree
+whose site exists and whose own <code>pmdocs.toml</code> has the board on (<code>_board_on</code>): an
+older pmdocs's <code>_mirror</code> there would delete <code>board.html</code> as a stale page and then fail
+to stage the missing path. Each copy goes through a unique <code>.board-*.tmp</code> file and
+<code>os.replace</code>. It adds
+the board's paths to the clone's <code>info/exclude</code> (<code>_exclude_locally</code>), which covers
+checkouts whose <code>docs/site/.gitignore</code> predates the board. While the board is on,
+<code>site_outputs</code> also emits <code>docs/site/.gitignore</code> (<code>BOARD_IGNORE</code>) and <code>nav_groups</code>
+adds a &quot;Board&quot; link after Roadmap. <code>_mirror</code> never deletes <code>board.html</code> (the hook's
+index build never has it, and staging a missing path would fail); <code>build</code> leaves it
+alone while the board is on and removes it, and a generated <code>.gitignore</code>, when it is off.</li>
+<li><strong>Triggers.</strong> <code>refresh_board</code>, which never raises, runs from <code>hook_post_edit</code> when
+<code>_board_source</code> says the edited file can change the board (backlog, archive, gates,
+gates archive, themes, releases, or Markdown under the specs or plans folder), at the
+end of <code>hook_pre_commit</code> and <code>hook_rebuild</code>, and from <code>hook_post_checkout</code>. The <code>board</code>
+command (<code>cmd_board</code>) rebuilds by hand; <code>--open</code> opens this worktree's copy.</li>
+</ul>
+<h3 id="themes-and-releases-b18">Themes and releases (B18)</h3>
+<p>Two more ledgers, <code>docs/themes.md</code> (<code>## Tnn.</code>) and <code>docs/releases.md</code> (<code>## Rnn. &lt;version&gt;</code>).
+They are parsed with the other records into <code>Model.themes</code> and <code>Model.releases</code>;
+<code>Model.records(kind)</code> returns every record of one ID kind. They join <code>LEDGER_HEADS</code> (the
+per-record merge driver), <code>LEDGER_KINDS</code> (<code>next-id T|R</code>) and <code>LEDGER_RELS</code> (the
+workspace snapshots, so the board sees them), and <code>renumber</code> rewrites <code>Theme:</code> and
+<code>Release:</code> (<code>REF_FIELDS</code>). There are no archive files (D17).</p>
+<ul>
+<li><strong>Check:</strong> <code>validate</code> holds the B18 rules: unknown IDs, fields without their file,
+statuses, <code>Shipped:</code>, closed levels with unfinished items, empty themes, and targets
+past due (<code>today</code>).</li>
+<li><strong>Roadmap:</strong> <code>render_roadmap</code> uses <code>_roadmap_planned</code> once either file has records,
+and the 0.8 <code>_initiatives</code> and <code>_backlog_by_status</code> otherwise, byte-for-byte.
+<code>_roadmap_planned</code> lists the planned releases (items grouped by theme with
+<code>_by_theme</code>, <code>N of M done</code>, waiting gates; owners shown only on active items),
+Unscheduled (unfinished items outside a planned release) and Shipped (newest first,
+same-day ties by record order), then the active themes with their goal, open items and
+specs (taken from items), Unthemed specs, and Done themes with their specs. Releases
+without themes keep the Initiatives table; themes without releases end with &quot;Open
+work&quot; (open items outside an active theme). No unfinished item or spec drops off.</li>
+<li><strong>Status and board:</strong> <code>format_status</code> filters by <code>Theme:</code> and <code>Release:</code>. Board cards
+carry theme and release tags and <code>data-*</code> attributes, and <code>BOARD_JS</code> filters them.
+The tags and filters appear only when a level has records.</li>
+<li><code>new-item --theme --release</code> refuses an ID its file doesn't have.</li>
+</ul>
+<h3 id="design-stage-b20">Design stage (B20)</h3>
+<p><code>design_stage(spec_statuses, plan_statuses)</code> names how far an unfinished item's design
+has got, with the most advanced winning: <code>executing</code> (a plan or spec in progress), <code>plan approved</code>, <code>spec approved</code>, <code>spec draft</code>, or nothing. <code>item_stage(model, it)</code> feeds it the
+item's <code>Spec:</code> plus every spec whose <code>backlog:</code> lists it, and those specs' plans. Both
+roadmap layouts append the stage to open, in-progress and blocked item lines
+(<code>_backlog_by_status</code>, <code>_item_line</code>), and the board tags the work card from its
+<code>attach_specs</code> result. <code>status</code> doesn't show it: it reads only ledger files.</p>
+<h3 id="shipping-b22">Shipping (B22)</h3>
+<ul>
+<li><strong>Version file:</strong> <code>[releases]</code> (<code>parse_releases</code>, <code>Config.releases</code>) names the
+project's <code>version_file</code> and an optional <code>version_pattern</code>. <code>read_version</code> reads it —
+a pattern's first group, or <code>pyproject.toml</code>/<code>package.json</code> without one — falling back
+to <code>outside_root</code> in the hook's index export. <code>validate</code> warns when the version is not
+a shipped or planned release, or is older (<code>version_key</code>) than the latest of
+<code>shipped_releases</code>, which the roadmap's Shipped list also uses.</li>
+<li><strong>Changelog:</strong> <code>build</code> also writes <code>docs/changelog.md</code> (<code>CHANGELOG_REL</code>, in
+<code>GENERATED</code> and <code>TOP_ORDER</code>) while <code>docs/releases.md</code> exists, and removes it with that
+file. <code>render_changelog</code> gives one section per shipped release, its done items under
+<code>CHANGE_KINDS</code> by <code>change_kind</code> (an item's <code>Change:</code>, Added when absent), each with the
+decisions its text mentions (<code>item_decisions</code>) and the gates whose <code>For:</code> names it
+(<code>item_gates</code>). <code>_write_changelog</code> never writes over a file without the banner
+(<code>_generated</code>); <code>validate</code> reports such a file as an ERROR. <code>_stage_build</code> mirrors,
+stages or deletes it beside the roadmap, and leaves an unstaged hand-written one in
+the work tree alone (with a warning).</li>
+<li><strong>Release notes:</strong> pages under <code>docs/releases/</code> (<code>NOTES_DIR</code>, <code>is_notes</code>) with
+<code>release: Rnn</code> and <code>status: draft | approved</code>. <code>notes_for(model, rec)</code> finds a
+release's page; the changelog section and the roadmap's Shipped line link it.
+<code>nav_groups</code> nests them under Releases, newest release first (under Other when there is
+no <code>docs/releases.md</code>), and they need no <code>parent:</code>. <code>validate</code> checks the release they
+name (missing, unknown or already taken is an ERROR) and warns on a file name that is
+not the release's version or an unknown status.</li>
+<li><strong><code>ship Rnn [--move-to Rmm]</code>:</strong> <code>ship(cfg, ident, move_to, today)</code> goes as far as it
+safely can and returns <code>(shipped, lines)</code>; <code>cmd_ship</code> exits 1 at a stop, 0 once
+shipped. In order it needs a planned release; no unfinished items with its
+<code>Release:</code> (<code>--move-to</code> another planned release rewrites them, <code>_move_items</code>); a notes
+page (the first run writes <code>notes_skeleton</code> — candidate highlights, upgrade prompts
+for <code>changed</code>/<code>removed</code> items, waiting gates and moved items as known issues — and
+<code>_link_notes</code> adds one link line to the record; it refuses when a file already sits at
+that path naming another release); approved notes with no <code>pmdocs:fill</code>
+marker; and a version file that says the release's version. Then <code>_mark_shipped</code> sets
+<code>Status: shipped · Shipped: &lt;today&gt;</code> and it runs <code>build</code>. It writes files but never
+commits or tags: tagging stays with the project's own release tooling.</li>
+</ul>
 <h3 id="the-installer">The installer</h3>
 <p><code>install.py</code> (standard library only) links the released <code>skill/project-docs/</code>
 (<code>.release/…</code>, or the working tree with <code>--dev</code>) into <code>~/.claude/skills/project-docs</code>:
@@ -211,8 +507,32 @@ because they are published and arrive with every clone.</p>
 <td><code>tool/pmdocs.py</code></td>
 </tr>
 <tr>
-<td>Git hook</td>
+<td>Git hook dispatcher</td>
 <td><code>tool/hooks/pre-commit</code></td>
+</tr>
+<tr>
+<td>Event wrappers</td>
+<td><code>tool/hooks/pre-merge-commit</code>, <code>tool/hooks/post-merge</code>, <code>tool/hooks/post-rewrite</code>, <code>tool/hooks/post-checkout</code></td>
+</tr>
+<tr>
+<td>Ledger merge driver</td>
+<td><code>tool/hooks/merge-ledger</code> (sh wrapper), the <code># === ledger merge ===</code> section of <code>tool/pmdocs.py</code></td>
+</tr>
+<tr>
+<td>Renumber</td>
+<td>the <code># === renumber ===</code> section of <code>tool/pmdocs.py</code></td>
+</tr>
+<tr>
+<td>Workspace: <code>next-id</code>, <code>new-item</code>, <code>claim</code>, <code>status</code>, the SessionStart note</td>
+<td>the <code># === workspace ===</code> section of <code>tool/pmdocs.py</code></td>
+</tr>
+<tr>
+<td>Board</td>
+<td>the <code># === board ===</code> section of <code>tool/pmdocs.py</code>; <code>tool/hooks/post-checkout</code></td>
+</tr>
+<tr>
+<td>Merge attributes</td>
+<td><code>skill/project-docs/assets/gitattributes</code></td>
 </tr>
 <tr>
 <td>Asset sync</td>

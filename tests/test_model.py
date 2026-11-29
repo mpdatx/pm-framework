@@ -188,3 +188,43 @@ def test_slugify_and_duplicate_headings():
     tokens = pmdocs.markdown().parse("# Top\n\n## One `code`\n\n## One code\n\n### Two!\n")
     assert pmdocs.headings(tokens) == [(1, "Top", "top"), (2, "One `code`", "one-code"),
                                        (2, "One code", "one-code-1"), (3, "Two!", "two")]
+
+
+def test_conflict_markers_in_a_page_are_errors(repo):
+    write(repo, "docs/notes.md", "---\ntitle: Notes\nparent: overview\n---\n\n# Notes\n\n"
+                                 "<<<<<<< ours\nmine\n=======\nyours\n>>>>>>> theirs\n")
+    f = pmdocs.validate(model(repo))
+    assert has(f, "ERROR", "unresolved merge conflict marker")
+    assert [x.where for x in f if "conflict marker" in x.msg] == ["docs/notes.md:8", "docs/notes.md:12"]
+
+
+def test_conflict_markers_inside_code_fences_are_fine(repo):
+    write(repo, "docs/notes.md", "---\ntitle: Notes\nparent: overview\n---\n\n# Notes\n\n"
+                                 "```\n<<<<<<< ours\n>>>>>>> theirs\n```\n\n"
+                                 "~~~~\n<<<<<<< a\n~~~\n>>>>>>> b\n~~~~\n")
+    assert not has(pmdocs.validate(model(repo)), "ERROR", "conflict marker")
+
+
+def test_conflict_marker_lines_ignores_lookalikes():
+    assert pmdocs.conflict_marker_lines("<<<<<<<< eight\n <<<<<<< indented\n<<<<<<<\n") == [3]
+
+
+def test_duplicate_id_message_names_renumber(repo):
+    write(repo, "docs/backlog.md", "---\ntitle: Backlog\n---\n\n# Backlog\n\n"
+                                   "## B2. One\nStatus: open · Added: 2026-10-09\n\n"
+                                   "## B2. Two\nStatus: open · Added: 2026-10-09\n")
+    f = pmdocs.validate(model(repo))
+    assert has(f, "ERROR", "B2 duplicates docs/backlog.md:7")
+    assert has(f, "ERROR", "pmdocs.py renumber B2")
+
+
+def test_a_conflicted_record_is_not_reported_as_a_duplicate(repo):
+    # a per-record conflict block holds the record's heading on both sides: that is a
+    # conflict to resolve, not an ID to renumber
+    write(repo, "docs/backlog.md", "---\ntitle: Backlog\n---\n\n# Backlog\n\n"
+                                   "<<<<<<< ours\n## B1. One\nStatus: open · Added: 2026-10-09\n\nOurs.\n"
+                                   "=======\n## B1. One\nStatus: open · Added: 2026-10-09\n\nTheirs.\n"
+                                   ">>>>>>> theirs\n")
+    f = pmdocs.validate(model(repo))
+    assert has(f, "ERROR", "unresolved merge conflict marker")
+    assert not [x for x in f if "duplicates" in x.msg]

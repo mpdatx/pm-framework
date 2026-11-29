@@ -12,22 +12,92 @@ order: 5
 
 Nothing is waiting on you.
 
-## Initiatives
+## Releases
 
-| Spec | Status | Plans | Backlog |
-|---|---|---|---|
-| [Doc roots — project-docs in subfolders and monorepos](superpowers/specs/2026-10-02-doc-roots-design.md) | shipped | — | B09 |
-| [project-docs — a portable documentation and work-status convention](superpowers/specs/2026-09-30-project-docs-design.md) | shipped | — | B01 |
+### [0.13.0 (R09)](releases.md#r09-0130) — no target — 0 of 2 done
 
-## Backlog
+[Site and board (T02)](themes.md#t02-site-and-board):
 
-Nothing open.
+- **B16** [Site and board theming](backlog.md#b16-site-and-board-theming) — open
 
-Closed items: 6 in [the archive](backlog-archive.md).
+[Planning (T03)](themes.md#t03-planning):
+
+- **B12** [Optional priority and ranking for backlog items](backlog.md#b12-optional-priority-and-ranking-for-backlog-items) — in-progress, owner: master
+
+### Unscheduled
+
+[Doc roots and monorepos (T01)](themes.md#t01-doc-roots-and-monorepos):
+
+- **B10** [Doc-root edge cases that let files go unchecked](backlog.md#b10-doc-root-edge-cases-that-let-files-go-unchecked) — open
+- **B11** [Doc-root hook cost in large monorepos](backlog.md#b11-doc-root-hook-cost-in-large-monorepos) — open
+
+[Planning (T03)](themes.md#t03-planning):
+
+- **B23** [Planning polish: rough edges from the themes and releases review](backlog.md#b23-planning-polish-rough-edges-from-the-themes-and-releases-review) — open
+- **B24** [Shipping polish: rough edges from the ship-release review](backlog.md#b24-shipping-polish-rough-edges-from-the-ship-release-review) — open
+
+### Shipped
+
+- [0.12.0 (R08)](releases.md#r08-0120) — shipped 2026-11-29 — 1 item — [release notes](releases/0.12.0.md)
+- [0.11.0 (R07)](releases.md#r07-0110) — shipped 2026-10-16 — 1 item — [release notes](releases/0.11.0.md)
+- [0.10.0 (R06)](releases.md#r06-0100) — shipped 2026-10-13 — 5 items — [release notes](releases/0.10.0.md)
+- [0.9.0 (R05)](releases.md#r05-090) — shipped 2026-10-11 — 2 items
+- [0.8.0 (R04)](releases.md#r04-080) — shipped 2026-10-11 — 1 item
+- [0.7.0 (R03)](releases.md#r03-070) — shipped 2026-10-10 — 1 item
+- [0.6.0 (R02)](releases.md#r02-060) — shipped 2026-10-10 — 1 item
+- [0.5.0 (R01)](releases.md#r01-050) — shipped 2026-10-09 — 0 items
+
+## Themes
+
+### [Doc roots and monorepos (T01)](themes.md#t01-doc-roots-and-monorepos) — 1 of 3 done
+
+Several doc roots in one repository (B09's design) that are checked completely and stay fast. Done when no file in a nested or new doc root slips past the checks, and the hooks cost little in a large monorepo.
+
+- **B10** [Doc-root edge cases that let files go unchecked](backlog.md#b10-doc-root-edge-cases-that-let-files-go-unchecked) — open · unscheduled
+- **B11** [Doc-root hook cost in large monorepos](backlog.md#b11-doc-root-hook-cost-in-large-monorepos) — open · unscheduled
+
+Specs:
+
+- [Doc roots — project-docs in subfolders and monorepos](superpowers/specs/2026-10-02-doc-roots-design.md) — shipped
+
+### [Site and board (T02)](themes.md#t02-site-and-board) — 5 of 6 done
+
+The generated site and the live board: how they look and how pleasant they are to keep open while work happens. Done when the board's known rough edges are fixed and a project can give its site and board a look of its own.
+
+- **B16** [Site and board theming](backlog.md#b16-site-and-board-theming) — open · 0.13.0
+
+Specs:
+
+- [Kanban board — a live view of the workspace](superpowers/specs/2026-10-10-kanban-board-design.md) — shipped; plans: [Kanban board (pmdocs 0.7.0)](superpowers/plans/2026-10-10-kanban-board.md) (shipped)
+- [Gates board — what waits on the user, at a glance](superpowers/specs/2026-10-10-gates-board-design.md) — shipped; plans: [Gates board — implementation plan](superpowers/plans/2026-10-11-gates-board.md) (shipped)
+
+### [Planning (T03)](themes.md#t03-planning) — 5 of 8 done
+
+The levels and signals for planning work: themes and releases, priority and ranking, an item's stage while it is designed, and shipping a release with its notes. Done when this project plans and ships its own releases with them.
+
+- **B12** [Optional priority and ranking for backlog items](backlog.md#b12-optional-priority-and-ranking-for-backlog-items) — in-progress, owner: master · 0.13.0
+- **B23** [Planning polish: rough edges from the themes and releases review](backlog.md#b23-planning-polish-rough-edges-from-the-themes-and-releases-review) — open · unscheduled
+- **B24** [Shipping polish: rough edges from the ship-release review](backlog.md#b24-shipping-polish-rough-edges-from-the-ship-release-review) — open · unscheduled
+
+Specs:
+
+- [Status line — the current item, the next one, or the release's state](superpowers/specs/2026-11-27-status-line-design.md) — shipped; plans: [Status line — implementation plan](superpowers/plans/2026-11-27-status-line.md) (shipped)
+- [Themes and releases — planning levels above the backlog](superpowers/specs/2026-10-11-themes-releases-design.md) — shipped; plans: [Themes and releases — implementation plan](superpowers/plans/2026-10-11-themes-releases.md) (shipped)
+- [Shipping a release — changelog, release notes, version checks](superpowers/specs/2026-10-11-ship-release-design.md) — shipped; plans: [Shipping a release — implementation plan](superpowers/plans/2026-10-11-ship-release.md) (shipped)
+
+### Unthemed specs
+
+- [project-docs — a portable documentation and work-status convention](superpowers/specs/2026-09-30-project-docs-design.md) — shipped
+
+### Done themes
+
+- [Several agents (T04)](themes.md#t04-several-agents) — 2 items; specs: [Several agents at once — claims, IDs and merges](superpowers/specs/2026-10-09-several-agents-design.md)
+
+Closed items: 18 in [the archive](backlog-archive.md).
 
 ## Inbox
 
-4 item(s) in `TODO.md` awaiting triage.
+Empty.
 
 ## Drift
 

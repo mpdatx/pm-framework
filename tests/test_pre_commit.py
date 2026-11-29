@@ -8,7 +8,7 @@ import pytest
 
 import pmdocs
 from conftest import INDEX
-from helpers import HOOK, TOOL, commit_all, git, run_cli, write
+from helpers import HOOK, HOOKS_DIR, TOOL, commit_all, git, run_cli, vendor_hooks, write
 from test_check import CLOSED
 from test_drift import mapped
 from test_model import SPEC
@@ -128,9 +128,41 @@ def test_pre_commit_skip_env(repo, monkeypatch):
     assert "docs/site/index.html" not in staged(repo)
 
 
-def test_pre_commit_skips_during_merge(repo):
+def test_pre_commit_builds_during_a_merge(repo):
     git(repo, "add", "-A")
     (repo / ".git" / "MERGE_HEAD").write_text("0" * 40, encoding="utf-8")
+    assert pmdocs.hook_pre_commit(repo) == 0
+    assert "docs/site/index.html" in staged(repo)
+
+
+def test_pre_commit_makes_no_fixes_during_a_merge(repo):
+    write(repo, "docs/backlog.md", "---\ntitle: Backlog\n---\n\n# Backlog\n\n"
+                                   "## B1. Old\nStatus: done · Added: 2026-10-01\n")
+    git(repo, "add", "-A")
+    (repo / ".git" / "MERGE_HEAD").write_text("0" * 40, encoding="utf-8")
+    assert pmdocs.hook_pre_commit(repo) == 0
+    assert "## B1. Old" in (repo / "docs/backlog.md").read_text(encoding="utf-8")  # not archived
+    assert "docs/backlog-archive.md" not in staged(repo)
+
+
+def test_pre_commit_blocks_a_merge_with_a_duplicate_and_says_how(repo, capsys):
+    write(repo, "docs/backlog.md", "---\ntitle: Backlog\n---\n\n# Backlog\n\n"
+                                   "## B2. One\nStatus: open · Added: 2026-10-09\n\n"
+                                   "## B2. Two\nStatus: open · Added: 2026-10-09\n")
+    git(repo, "add", "-A")
+    (repo / ".git" / "MERGE_HEAD").write_text("0" * 40, encoding="utf-8")
+    assert pmdocs.hook_pre_commit(repo) == pmdocs.BLOCK_EXIT
+    assert "git merge --abort" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("marker", ["CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge"])
+def test_pre_commit_skips_while_replaying(repo, marker):
+    git(repo, "add", "-A")
+    target = repo / ".git" / marker
+    if marker == "rebase-merge":
+        target.mkdir()
+    else:
+        target.write_text("0" * 40, encoding="utf-8")
     assert pmdocs.hook_pre_commit(repo) == 0
     assert "docs/site/index.html" not in staged(repo)
 
@@ -175,10 +207,7 @@ needs_sh = pytest.mark.skipif(SH is None, reason="needs a POSIX sh (Git for Wind
 
 def vendor(repo):
     write(repo, "scripts/pmdocs.py", TOOL.read_text(encoding="utf-8"))
-    hook = repo / "scripts" / "hooks" / "pre-commit"
-    hook.parent.mkdir(parents=True, exist_ok=True)
-    hook.write_bytes(HOOK.read_bytes())
-    hook.chmod(0o755)
+    vendor_hooks(repo)
     git(repo, "config", "core.hooksPath", "scripts/hooks")
 
 
@@ -273,3 +302,119 @@ def test_git_hook_tool_crash_allows_commit(repo, tmp_path):
     git(repo, "add", "-A")
     r = commit(repo, env)
     assert r.returncode == 0 and "commit allowed" in r.stderr
+
+
+def test_pre_merge_commit_blocks_on_errors_only(repo, capsys):
+    git(repo, "add", "-A")
+    assert pmdocs.hook_pre_merge_commit(repo) == 0
+    write(repo, "docs/architecture.md", "# no frontmatter\n")
+    git(repo, "add", "-A")
+    assert pmdocs.hook_pre_merge_commit(repo) == pmdocs.BLOCK_EXIT
+    assert "missing frontmatter" in capsys.readouterr().err
+    assert "docs/site/index.html" not in staged(repo)  # it builds nothing
+
+
+def test_rebuild_stages_the_site_and_says_so(repo, capsys):
+    git(repo, "add", "-A")
+    assert pmdocs.hook_rebuild(repo) == 0
+    assert {"docs/site/index.html", "docs/roadmap.md"} <= staged(repo)
+    assert "rebuilt the site" in capsys.readouterr().err
+
+
+def test_rebuild_is_quiet_when_the_site_is_current(repo, capsys):
+    git(repo, "add", "-A")
+    assert pmdocs.hook_pre_commit(repo) == 0
+    commit_all(repo)
+    capsys.readouterr()
+    assert pmdocs.hook_rebuild(repo) == 0
+    assert "rebuilt" not in capsys.readouterr().err
+
+
+def test_cli_accepts_the_new_git_hook_events(repo):
+    git(repo, "add", "-A")
+    for event in ("pre-merge-commit", "post-merge", "post-rewrite"):
+        r = run_cli(repo, "hook", event)
+        assert r.returncode == 0, (event, r.stderr)
+
+
+def test_every_hook_script_is_lf_sh():
+    for name in pmdocs.GIT_HOOK_FILES:
+        data = (HOOKS_DIR / name).read_bytes()
+        assert data.startswith(b"#!/bin/sh\n") and b"\r" not in data, name
+
+
+def test_wrappers_hand_their_event_to_the_dispatcher():
+    for event in ("pre-merge-commit", "post-merge", "post-rewrite"):
+        text = (HOOKS_DIR / event).read_text(encoding="utf-8")
+        assert f"PMDOCS_EVENT={event}" in text and '/pre-commit"' in text
+
+
+@needs_sh
+def test_dispatcher_skips_a_doc_root_whose_tool_predates_the_event(repo, tmp_path):
+    vendor(repo)
+    write(repo, "scripts/pmdocs.py", "raise SystemExit(99)\n")   # an "old" tool: knows no post-merge
+    skip = {"PMDOCS_SKIP": "1"}
+    commit_all(repo, env=skip)
+    write(repo, "docs/index.md", INDEX.replace("Hello.", "Changed."))
+    commit_all(repo, env=skip)
+    git(repo, "update-ref", "ORIG_HEAD", "HEAD~1")   # as after a merge: the doc root changed
+    env = {**fake_uv(tmp_path, f'shift; shift; exec "{PY}" "$@"'), "PMDOCS_EVENT": "post-merge"}
+    r = subprocess.run(["sh", "scripts/hooks/pre-commit"], cwd=repo, capture_output=True,
+                       text=True, encoding="utf-8", env=env)
+    # without the version guard the old tool would run and print "tool failed (exit 99)"
+    assert r.returncode == 0 and "tool failed" not in r.stderr
+
+
+@needs_sh
+def test_merge_ledger_wrapper_falls_back_when_exit_1_is_a_crash_not_a_conflict(repo, tmp_path):
+    # Python (or uv) also exits 1 when it dies before main() runs; OURS then has no markers,
+    # and trusting the 1 would silently lose theirs.
+    vendor(repo)
+    base, ours, theirs = (tmp_path / n for n in ("base", "ours", "theirs"))
+    base.write_text("one\ntwo\nthree\n", encoding="utf-8", newline="\n")
+    ours.write_text("one\nOURS\nthree\n", encoding="utf-8", newline="\n")
+    theirs.write_text("one\nTHEIRS\nthree\n", encoding="utf-8", newline="\n")
+    env = fake_uv(tmp_path, "exit 1")
+    r = subprocess.run(["sh", "scripts/hooks/merge-ledger", str(base), str(ours), str(theirs),
+                        "docs/backlog.md"], cwd=repo, capture_output=True, text=True,
+                       encoding="utf-8", env=env)
+    merged = ours.read_text(encoding="utf-8")
+    assert r.returncode != 0
+    assert "OURS" in merged and "THEIRS" in merged and "<<<<<<< ours" in merged
+    assert "merging it line by line" in r.stderr
+
+
+@needs_sh
+def test_merge_ledger_wrapper_falls_back_when_ours_already_had_a_marker_line(repo, tmp_path):
+    # OURS can legitimately hold a `<<<<<<< ` line (say, a fenced example in decisions.md).
+    # A crash that exits 1 without writing must still not be trusted as a conflict.
+    vendor(repo)
+    base, ours, theirs = (tmp_path / n for n in ("base", "ours", "theirs"))
+    base.write_text("<<<<<<< example\none\ntwo\nthree\n", encoding="utf-8", newline="\n")
+    ours.write_text("<<<<<<< example\none\nOURS\nthree\n", encoding="utf-8", newline="\n")
+    theirs.write_text("<<<<<<< example\none\ntwo\nthree\nTHEIRS\n", encoding="utf-8", newline="\n")
+    env = fake_uv(tmp_path, "exit 1")
+    r = subprocess.run(["sh", "scripts/hooks/merge-ledger", str(base), str(ours), str(theirs),
+                        "docs/backlog.md"], cwd=repo, capture_output=True, text=True,
+                       encoding="utf-8", env=env)
+    merged = ours.read_text(encoding="utf-8")
+    assert "OURS" in merged and "THEIRS" in merged
+    assert "merging it line by line" in r.stderr
+    assert not list(tmp_path.glob("ours.pmdocs-orig"))      # the copy is cleaned up
+
+
+@needs_sh
+def test_merge_ledger_wrapper_restores_ours_that_a_crash_wrote_partly(repo, tmp_path):
+    vendor(repo)
+    base, ours, theirs = (tmp_path / n for n in ("base", "ours", "theirs"))
+    base.write_text("one\ntwo\nthree\n", encoding="utf-8", newline="\n")
+    ours.write_text("one\nOURS\nthree\n", encoding="utf-8", newline="\n")
+    theirs.write_text("one\ntwo\nthree\nTHEIRS\n", encoding="utf-8", newline="\n")
+    # `uv run --quiet TOOL merge-ledger BASE OURS ...`: OURS is $6; truncate it, then die
+    env = fake_uv(tmp_path, "printf 'partial\\n' > \"$6\"; exit 3")
+    r = subprocess.run(["sh", "scripts/hooks/merge-ledger", str(base), str(ours), str(theirs),
+                        "docs/backlog.md"], cwd=repo, capture_output=True, text=True,
+                       encoding="utf-8", env=env)
+    merged = ours.read_text(encoding="utf-8")
+    assert r.returncode == 0, r.stderr
+    assert merged == "one\nOURS\nthree\nTHEIRS\n"

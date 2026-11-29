@@ -49,16 +49,35 @@ img,svg{max-width:100%}
 <nav class="side"><a class="site" href="index.html">pm-framework</a>
 <ul>
 <li><a href="index.html">Overview</a><ul class="children"><li><a href="install.html">Install</a></li></ul></li>
-<li><a href="gates.html">Waiting on you</a></li>
+<li><a href="gates.html">Gates</a></li>
 <li><a href="roadmap.html">Roadmap</a></li>
+<li><a href="board.html">Board</a></li>
+<li><a href="themes.html">Themes</a></li>
+<li><a href="releases.html">Releases</a><ul class="children"><li><a href="releases/0.12.0.html">pm-framework 0.12.0</a></li><li><a href="releases/0.11.0.html">pm-framework 0.11.0</a></li><li><a href="releases/0.10.0.html">pm-framework 0.10.0</a></li></ul></li>
+<li><a href="changelog.html">Changelog</a></li>
 <li><a href="backlog.html">Backlog</a></li>
 <li><a href="product.html">Product</a></li>
 <li><a href="architecture.html">Architecture</a></li>
 <li><a href="decisions.html">Decisions</a></li>
 </ul>
 <h2>Specs</h2><ul>
+<li><a href="superpowers/specs/2026-11-27-status-line-design.html">Status line — the current item, the next one, or the release&#x27;s state</a></li>
+<li><a href="superpowers/specs/2026-10-11-themes-releases-design.html">Themes and releases — planning levels above the backlog</a></li>
+<li><a href="superpowers/specs/2026-10-11-ship-release-design.html">Shipping a release — changelog, release notes, version checks</a></li>
+<li><a href="superpowers/specs/2026-10-10-kanban-board-design.html">Kanban board — a live view of the workspace</a></li>
+<li><a href="superpowers/specs/2026-10-10-gates-board-design.html">Gates board — what waits on the user, at a glance</a></li>
+<li><a href="superpowers/specs/2026-10-09-several-agents-design.html">Several agents at once — claims, IDs and merges</a></li>
 <li><a href="superpowers/specs/2026-10-02-doc-roots-design.html">Doc roots — project-docs in subfolders and monorepos</a></li>
 <li><a href="superpowers/specs/2026-09-30-project-docs-design.html">project-docs — a portable documentation and work-status convention</a></li>
+</ul>
+<h2>Plans</h2><ul>
+<li><a href="superpowers/plans/2026-11-27-status-line.html">Status line — implementation plan</a></li>
+<li><a href="superpowers/plans/2026-10-11-themes-releases.html">Themes and releases — implementation plan</a></li>
+<li><a href="superpowers/plans/2026-10-11-ship-release.html">Shipping a release — implementation plan</a></li>
+<li><a href="superpowers/plans/2026-10-11-gates-board.html">Gates board — implementation plan</a></li>
+<li><a href="superpowers/plans/2026-10-10-kanban-board.html">Kanban board (pmdocs 0.7.0)</a></li>
+<li><a href="superpowers/plans/2026-10-09-several-agents-merges.html">Several agents, release 1 — merges (pmdocs 0.5.0)</a></li>
+<li><a href="superpowers/plans/2026-10-09-several-agents-coordination.html">Several agents, release 2 — coordination (pmdocs 0.6.0)</a></li>
 </ul>
 <h2>The skill</h2><ul>
 <li><a href="extra/skill/project-docs/SKILL.html">project-docs</a></li>
@@ -76,7 +95,7 @@ img,svg{max-width:100%}
 <main>
 <h1>Backlog archive</h1>
 <p class="summary">Closed backlog items, oldest first.</p>
-<details class="toc"><summary>On this page</summary><ul><li class="l2"><a href="#b01-pilot-adopt-on-an-existing-project">B01. Pilot adopt on an existing project</a></li><li class="l2"><a href="#b07-vendored-files-must-not-trip-their-own-doc-map">B07. Vendored files must not trip their own doc-map</a></li><li class="l2"><a href="#b05-input-hardening-fixes-from-the-final-review">B05. Input-hardening fixes from the final review</a></li><li class="l2"><a href="#b08-release-gating-consumers-only-see-tagged-releases">B08. Release gating: consumers only see tagged releases</a></li><li class="l2"><a href="#b06-test-and-cleanup-debt-from-the-final-review">B06. Test and cleanup debt from the final review</a></li><li class="l2"><a href="#b09-doc-roots-project-docs-in-subfolders-and-monorepos">B09. Doc roots: project-docs in subfolders and monorepos</a></li></ul></details>
+<details class="toc"><summary>On this page</summary><ul><li class="l2"><a href="#b01-pilot-adopt-on-an-existing-project">B01. Pilot adopt on an existing project</a></li><li class="l2"><a href="#b07-vendored-files-must-not-trip-their-own-doc-map">B07. Vendored files must not trip their own doc-map</a></li><li class="l2"><a href="#b05-input-hardening-fixes-from-the-final-review">B05. Input-hardening fixes from the final review</a></li><li class="l2"><a href="#b08-release-gating-consumers-only-see-tagged-releases">B08. Release gating: consumers only see tagged releases</a></li><li class="l2"><a href="#b06-test-and-cleanup-debt-from-the-final-review">B06. Test and cleanup debt from the final review</a></li><li class="l2"><a href="#b09-doc-roots-project-docs-in-subfolders-and-monorepos">B09. Doc roots: project-docs in subfolders and monorepos</a></li><li class="l2"><a href="#b14-guidance-and-support-for-several-agents-working-at-once">B14. Guidance and support for several agents working at once</a></li><li class="l2"><a href="#b13-optional-html-kanban-board-of-project-activity">B13. Optional HTML kanban board of project activity</a></li><li class="l2"><a href="#b15-gates-board-a-live-view-of-what-waits-on-the-user">B15. Gates board: a live view of what waits on the user</a></li><li class="l2"><a href="#b17-guidance-for-recording-progress-in-a-backlog-item">B17. Guidance for recording progress in a backlog item</a></li><li class="l2"><a href="#b18-themes-and-releases-grouping-levels-above-backlog-items-and-specs">B18. Themes and releases: grouping levels above backlog items and specs</a></li><li class="l3"><a href="#themes">Themes</a></li><li class="l3"><a href="#releases">Releases</a></li><li class="l3"><a href="#shared">Shared</a></li><li class="l2"><a href="#b21-no-unclaim-command">B21. No unclaim command</a></li><li class="l2"><a href="#b19-gates-board-polish">B19. Gates board polish</a></li><li class="l2"><a href="#b20-item-stage-while-its-spec-and-plan-are-written">B20. Item stage while its spec and plan are written</a></li><li class="l2"><a href="#b22-ship-a-release-changelog-release-notes-version-checks">B22. Ship a release: changelog, release notes, version checks</a></li><li class="l2"><a href="#b25-a-raw-text-tag-in-markdown-swallows-the-rest-of-the-page">B25. A raw-text tag in Markdown swallows the rest of the page</a></li><li class="l2"><a href="#b26-name-the-gates-page-gates-in-the-sidebar-and-link-it-from-the-board">B26. Name the gates page Gates in the sidebar and link it from the board</a></li><li class="l2"><a href="#b27-status-line-the-current-item-the-next-one-or-the-releases-state">B27. Status line: the current item, the next one, or the release&#x27;s state</a></li></ul></details>
 
 <h2 id="b01-pilot-adopt-on-an-existing-project">B01. Pilot adopt on an existing project</h2>
 <p>Status: done · Spec: superpowers/specs/2026-09-30-project-docs-design.md · Added: 2026-09-30 · Closed: 2026-09-30</p>
@@ -136,7 +155,7 @@ was confirmed by mutation (it fails with CRLF normalisation removed). No behavio
 BOM Markdown, proves that commits pass and <code>build --check</code> is clean afterwards.</li>
 </ul>
 <h2 id="b09-doc-roots-project-docs-in-subfolders-and-monorepos">B09. Doc roots: project-docs in subfolders and monorepos</h2>
-<p>Status: done · Spec: superpowers/specs/2026-10-02-doc-roots-design.md · Added: 2026-10-02 · Closed: 2026-10-03</p>
+<p>Status: done · Spec: superpowers/specs/2026-10-02-doc-roots-design.md · Added: 2026-10-02 · Closed: 2026-10-03 · Theme: T01</p>
 <p>Today a project in a subfolder of a larger repo fails silently: staleness never fires
 (git paths are repo-top-relative), the git hook is installed where git never looks, and
 Claude Code hooks assume Claude was launched in the project folder. The spec defines doc
@@ -147,6 +166,679 @@ and per-root inbox/backlog/gates.</p>
 real commits through the dispatcher, and a repo-top doc root behaves exactly as before.
 Until then, the skill should refuse to set up a doc root outside the repo top rather
 than fail silently — consider shipping that guard first.</p>
+<h2 id="b14-guidance-and-support-for-several-agents-working-at-once">B14. Guidance and support for several agents working at once</h2>
+<p>Status: done · Closed: 2026-10-10 · Owner: several-agents-coordination · Gate: G01 · Spec: superpowers/specs/2026-10-09-several-agents-design.md · Added: 2026-10-09 · Source: user request · Theme: T04 · Release: R02</p>
+<p>The convention assumes one agent at a time. With several agents on separate branches or
+worktrees, the docs layer itself causes collisions and confusion. The skill's only rule
+today is that agents append to <code>TODO.md</code>. Write the guidance, and fix in the tool what
+guidance alone can't.</p>
+<p>Known problems:</p>
+<ul>
+<li><strong>ID collisions.</strong> Two agents each add &quot;the next B-number&quot; (or D, G) on their own
+branch; both pick B15. Nothing catches it until the merge, and maybe not then.</li>
+<li><strong>Generated files always conflict.</strong> <code>docs/site/</code> and <code>docs/roadmap.md</code> are committed
+and rebuilt on every commit, so any two branches that touch docs conflict on them.
+They should be regenerated after a merge, never resolved by hand (a <code>merge=ours</code>
+attribute plus a rebuild, or a post-merge hook, or not committing them).</li>
+<li><strong>Claiming work.</strong> <code>in-progress</code> doesn't say who has the item, and it is invisible to
+other worktrees until merged. Decide on an optional <code>Owner:</code> field (agent, branch or
+worktree name) and where an agent records its claim so others see it before starting.</li>
+<li><strong>Shared files.</strong> <code>docs/backlog.md</code>, <code>decisions.md</code>, <code>gates.md</code> and <code>TODO.md</code> are edited
+by everyone; appends at the end of a file conflict. The hook's archive move adds more.</li>
+<li><strong>Gates.</strong> Several agents may open gates for the same question, or wait on a gate
+another agent's user answer settles.</li>
+<li><strong>Docs duty across a split task.</strong> When a coordinator splits work among subagents,
+say who updates the mapped pages (each subagent in its own commit, or the coordinator
+once at the end) so stale-page warnings are not ignored as &quot;someone else's&quot;.</li>
+</ul>
+<p>Deliver:</p>
+<ul>
+<li>A &quot;Several agents&quot; section in <code>references/convention.md</code>, the SKILL.md duties and the
+<code>CLAUDE.md</code> snippet: how to claim an item, allocate IDs, handle generated-file
+conflicts and divide doc duties.</li>
+<li>Tool support where it matters: <code>check</code> flags duplicate IDs after a merge (verify what
+it does today); generated-file conflicts resolve themselves by rebuild.</li>
+<li>Coordinate with B13: the board is how a person watches several agents, so claims
+must be visible there.</li>
+<li>Done when two worktrees adding items and committing docs in parallel merge with no
+hand-resolved conflicts in generated files, a duplicate ID is reported, and the
+guidance is in the skill.</li>
+</ul>
+<h2 id="b13-optional-html-kanban-board-of-project-activity">B13. Optional HTML kanban board of project activity</h2>
+<p>Status: done · Closed: 2026-10-10 · Spec: superpowers/specs/2026-10-10-kanban-board-design.md · Added: 2026-10-09 · Source: user request · Theme: T02 · Release: R03</p>
+<p>A generated page for a quick look at where the project stands, kept open while work
+happens, especially when several agents work at once. Columns: <strong>planned</strong> (open),
+<strong>in progress</strong> and <strong>completed</strong> (done). Today the roadmap gives only an &quot;Open&quot; list
+and a count of closed items.</p>
+<ul>
+<li><strong>Cards are backlog items only.</strong> A collapsed card shows the ID and title, plus the
+priority when B12 is in use. Expanding it shows the item's description (its prose
+below the field line, rendered) and links to the item, its spec and the spec's plans,
+each with its <code>status:</code>. The links already exist: an item's <code>Spec:</code> field and a
+spec's <code>backlog:</code> list (union of both), and each plan's <code>spec:</code>. Plans reach an item
+only through its spec. Expanding is in-page (<code>&lt;details&gt;</code> or a little inline script),
+and an expanded card stays expanded across a refresh.</li>
+<li><strong>Auto-refresh.</strong> The page reloads itself periodically (default interval set in
+<code>docs/pmdocs.toml</code>, with an on-page pause), keeping scroll position and expanded
+cards. It must work from <code>file://</code>, where <code>fetch()</code> of a sibling JSON file is blocked
+in Chrome, so a timed reload of the page is the likely mechanism; decide that in the
+design.</li>
+<li><strong>Freshness is the real problem.</strong> A reload shows a new state only if something
+rebuilt the page. Today <code>build</code> runs from the pre-commit hook, so an agent that marks
+an item <code>in-progress</code> and has not committed is invisible. Decide how the board stays
+current: rebuild the board (cheaply, board only) from the post-edit hook whenever
+<code>docs/backlog.md</code>, the archive or a spec or plan changes; and/or a <code>pmdocs.py watch</code>
+command that rebuilds on file changes. With several agents in separate git worktrees,
+each worktree has its own backlog; decide whether the board shows one checkout
+only (simplest) or merges worktrees. The page shows when it was built, so a stale
+board is visible.</li>
+<li><strong>Optional.</strong> Off by default; a setting in <code>docs/pmdocs.toml</code> turns it on. It is
+generated into <code>docs/site/</code> and never hand-edited, like the roadmap.</li>
+<li><strong>Other states.</strong> Decide where <code>blocked</code> goes (its own column, or a marked card in
+in-progress with its gate linked) and whether <code>dropped</code> is hidden or folded under
+completed.</li>
+<li><strong>Completed stays short.</strong> Recent completions only (closed within N days, or the last
+N, by <code>Closed:</code>), with a link to the archive for the rest.</li>
+<li><strong>Self-contained.</strong> No external scripts, works at phone width. It reads and does not
+edit: moving a card means editing the backlog.</li>
+<li><strong>Sidebar.</strong> Decide whether it sits beside Roadmap or is a section of the roadmap page.</li>
+<li>Done when an enabled project gets a board page; tests cover the column assignment
+(including blocked, dropped and archived items), the spec and plan links on a card,
+and a rebuild triggered by an uncommitted backlog edit; and a disabled project's site
+is unchanged.</li>
+</ul>
+<h2 id="b15-gates-board-a-live-view-of-what-waits-on-the-user">B15. Gates board: a live view of what waits on the user</h2>
+<p>Status: done · Owner: gates-board · Added: 2026-10-10 · Source: user request · Closed: 2026-10-11 · Theme: T02 · Release: R04</p>
+<p>User: &quot;we should implement a similar board for 'gates' as a better way to see what's
+waiting. although i'm not sure how a gate can be 'in progress' but i suppose it can be
+partially checked, or needing more information?&quot;</p>
+<p>The gates page today is a list. With many gates open (one project had 19 waiting on
+2026-10-10), it doesn't show which ones the user can check now, which are half checked,
+and which have just been answered.</p>
+<p>Findings from the gates in our projects (2026-10-10):</p>
+<ul>
+<li><strong>Waiting on a precondition.</strong> Every gate has <code>Needs:</code>. Most need a build (&quot;the app
+restarted on the B140 commit or later&quot;); some need another gate (G15 &quot;Needs: G14
+answered&quot;) or another machine (&quot;the Mac updated too&quot;). Only a named gate is
+machine-checkable.</li>
+<li><strong>Partly checked.</strong> A gate can hold verdicts and still be waiting:
+<ul>
+<li>a fail that was fixed and now waits for a re-check (one project's G20);</li>
+<li>a pass on one platform only (&quot;all gates pass (except those that require a mac)&quot;);</li>
+<li>a pass for some rows and a fail for others (one project's per-row verdicts).
+The verdict line's <code>pass / fail / unclear</code> word already carries this, so no new gate
+status is needed. A waiting gate with any verdict line is &quot;partly checked&quot;.</li>
+</ul>
+</li>
+<li><strong>Answered.</strong> The verdict and its date say what happened and when.</li>
+</ul>
+<p>Proposed columns, all derived from what gates already record:</p>
+<ol>
+<li><strong>Not ready</strong>: waiting, and <code>Needs:</code> names a gate that is still waiting.</li>
+<li><strong>Ready to check</strong>: waiting, with no verdict yet.</li>
+<li><strong>Partly checked</strong>: waiting, with at least one verdict (its last verdict's word
+shown: fail, unclear or pass).</li>
+<li><strong>Answered</strong>: the last N answered or dropped gates, newest verdict first, showing
+pass or fail.</li>
+</ol>
+<p>A card shows the question, <code>For:</code> (linking the backlog item and its board card),
+<code>Needs:</code> and the age since <code>Asked:</code>. Expanded, it shows the Setup, &quot;Passes if&quot; and
+Evidence prose and the verdict lines. It uses the workspace reading (B13): a gate opened
+in another worktree shows up, labelled with where it is.</p>
+<p>Settled with the user (2026-10-10):</p>
+<ul>
+<li><strong>Placement:</strong> a Gates tab on the existing <code>board.html</code>, beside the work view. Same
+page, same refresh loop, same sidebar entry. The chosen tab survives reloads, like
+open cards.</li>
+<li><strong>Partly checked:</strong> derived. A waiting gate with any verdict line, with no new status
+or field.</li>
+<li><strong>Not ready:</strong> only when <code>Needs:</code> names a gate that is still waiting. A gate whose
+<code>For:</code> item is unfinished still counts as ready.</li>
+</ul>
+<p>Done when the Gates tab shows the four columns from every worktree and branch, with
+tests for each column rule, as B13's board has.</p>
+<h2 id="b17-guidance-for-recording-progress-in-a-backlog-item">B17. Guidance for recording progress in a backlog item</h2>
+<p>Status: done · Owner: master · Added: 2026-10-10 · Source: user report · Closed: 2026-10-11 · Theme: T03 · Release: R05</p>
+<p><strong>History.</strong> This started as a rendering report: &quot;expanding a backlog card in the kanban
+board fails to properly render the text - the words all run together.&quot; The board's HTML
+and a headless screenshot both rendered correctly (2026-10-10). On 2026-10-11 the user
+found the real cause: &quot;the problem was not in card rendering. but it did expose a
+problem with how we recorded progress of a backlog item.&quot;</p>
+<p><strong>Problem.</strong> Progress on a multi-part item gets written as one running paragraph.
+One project's B01 begins: &quot;Progress (2026-10-02): A (measure + gzip) shipped — D106;
+its numbers are gate G14. B (windowed routes) shipped — D107; gate G15 compares. C (push
+updates) shipped — D108; gate G16. D (server-side filtering) is PARKED…&quot; It continues with
+several sentences of reasoning about D, then E, then a closing note, all in one
+paragraph. The user:
+&quot;That's very hard to read and could easily be split into bullets. we should ship
+guidance for this: that is what b17 will do.&quot;</p>
+<p>The convention says only that an item holds &quot;What and why. Acceptance criteria as a
+short list. Open questions.&quot; Nothing covers progress, so each agent invents a format,
+and appending to a paragraph is the easiest one.</p>
+<p><strong>What to ship.</strong> Guidance, plus an example, in:</p>
+<ul>
+<li>the &quot;Backlog&quot; section of <code>references/convention.md</code>;</li>
+<li><code>assets/templates/backlog.md</code>;</li>
+<li>the SKILL.md everyday duties;</li>
+<li><code>claude-md-snippet.md</code>.</li>
+</ul>
+<p>The shape to recommend, using B01 as the example (the dates are illustrative):</p>
+<pre><code>**Progress:**
+- A, measure + gzip: shipped 2026-10-02 (D106). Numbers: G14.
+- B, windowed routes: shipped 2026-10-02 (D107). Compared in G15. Known gaps closed.
+- C, push updates: shipped 2026-10-02 (D108). G16.
+- D, server-side filtering: parked 2026-10-03 (user). Decide from Claude Status's
+  per-machine split and G14–G16. See &quot;Why D is parked&quot; below.
+- E, client caches: shipped 2026-10-03 (D109). G17.
+</code></pre>
+<p>The rules behind it:</p>
+<ul>
+<li>One bullet per part. Each bullet gives the part's state and the date it reached that
+state, then its decision and gate IDs.</li>
+<li>The reasoning for a decision goes in its decision record (<code>## Dnn.</code>), or in a short
+section of its own, not in the progress line.</li>
+<li>When a part changes, edit its bullet rather than adding a sentence. A state the part
+passed through stays on the bullet with its date, for example
+<code>parked 2026-10-03, resumed 2026-10-12, shipped 2026-10-15</code>, so the history survives.</li>
+<li>An item that grows several parts that ship separately may be better split into
+items, perhaps under a B18 theme. Say when to suggest that.</li>
+</ul>
+<p>Settled with the user (2026-10-11):</p>
+<ul>
+<li><strong>Guidance only.</strong> <code>check</code> doesn't flag long paragraphs or progress notes that aren't
+lists: &quot;i think guidance is ok.&quot;</li>
+<li><strong>Not on the collapsed card.</strong> The board doesn't show progress on a collapsed card:
+&quot;showing progress on a collapsed card might make it way too big.&quot;</li>
+<li><strong>Tidy on close, keep the dates.</strong> Closing an item may tidy its progress notes, but
+the dates stay: &quot;closing an item can tidy the progress notes but don't lose the
+history of when certain things were done.&quot; The guidance says when a closing tidy
+happens (when setting <code>done</code> or <code>dropped</code>) and what it may do: merge or reword
+bullets, and move reasoning into decisions. It must keep every part and every dated
+state.</li>
+</ul>
+<p>Done when the guidance and the example are in all four places, with the closing-tidy
+rule, a test pins their presence (like <code>test_skill_teaches_the_board</code>), and
+one project's B01 reads well when rewritten to it.</p>
+<h2 id="b18-themes-and-releases-grouping-levels-above-backlog-items-and-specs">B18. Themes and releases: grouping levels above backlog items and specs</h2>
+<p>Status: done · Owner: master · Added: 2026-10-11 · Source: user request · Theme: T03 · Release: R05 · Closed: 2026-10-11 · Spec: superpowers/specs/2026-10-11-themes-releases-design.md</p>
+<p>Two sibling levels, designed together: <strong>themes</strong> group work by subject, and
+<strong>releases</strong> group it by when it ships. Releases were folded in on 2026-10-11. The user:
+&quot;fold it into b18 as a sibling level. this should include scheduling work for a
+specific release, versioning guidance, and release notes (slightly different
+semantically from a changelog)&quot;.</p>
+<p><strong>Progress:</strong></p>
+<ul>
+<li>Spec 1, themes and releases (records, fields, check, roadmap, status and board
+filters, versioning guidance): shipped 2026-10-11 (D17), pmdocs 0.9.0, merged to
+master. Spec: superpowers/specs/2026-10-11-themes-releases-design.md.</li>
+<li>Spec 2, shipping (release workflow, generated changelog, release-notes skeleton and its
+gate, version-file checks): split out 2026-10-11 into B22, scheduled for 0.10.0. The
+two parts ship in different releases, so they are two items (B17's guidance). B18
+closes with spec 1, in 0.9.0.</li>
+</ul>
+<p><strong>Problem.</strong> Work comes in arcs. In a spreadsheet project, for example, three backlog
+items may all be formula help, and the design work spans many items. The framework has
+no level for that. The generated roadmap lists one row per spec, flat, so a project
+with 20 specs shows 20 unrelated rows. How the items in an arc relate exists only in
+someone's head.</p>
+<p>Releases are just as absent:</p>
+<ul>
+<li>Nothing assigns an item to a release.</li>
+<li>Nothing shows what the next release holds.</li>
+<li>Nothing turns closed work into release notes.</li>
+</ul>
+<p><code>adopt</code> folds a project's milestone plan into <code>product.md</code>, and the structure is lost.
+pm-framework's own 0.6–0.8 releases are recorded only in commits and tags. The raw
+material is already there: items carry <code>Closed:</code> dates, decisions and gates are dated,
+and specs say <code>shipped</code>.</p>
+<h3 id="themes">Themes</h3>
+<p><strong>Definition.</strong> A theme is a named, long-lived grouping of backlog items. It has no
+dates and is not a release. It exists to answer &quot;how far along is formula help?&quot; and
+&quot;what's left in it?&quot;</p>
+<p><strong>Where it lives.</strong> <code>docs/themes.md</code>, with one <code>## Tnn. Title</code> section per theme, in
+the same record format as backlog, gates and decisions:</p>
+<pre><code>## T03. Formula help
+Status: active · Added: 2026-10-11
+
+One or two sentences: what the theme is for and what &quot;done&quot; looks like.
+</code></pre>
+<ul>
+<li><code>Status</code> is <code>active</code>, <code>done</code> or <code>dropped</code>. Closing a theme is a status change;
+themes are never deleted.</li>
+<li>IDs come from <code>next-id T</code>, and the ledger merge driver treats the file per record,
+like the others.</li>
+<li>Closed themes move to <code>docs/themes-archive.md</code>, the way closed backlog items do.</li>
+</ul>
+<p><strong>How items join.</strong></p>
+<ul>
+<li>A backlog item gains an optional field, <code>Theme: T03</code>.</li>
+<li>An item has at most one theme, and an item with no theme is allowed.</li>
+<li>A spec may carry <code>theme: [T03]</code> in its frontmatter, and a plan inherits through its
+spec.</li>
+</ul>
+<p><strong>What the tool does with it:</strong></p>
+<ul>
+<li>
+<p><strong>check.</strong></p>
+<ul>
+<li>An unknown theme ID is an ERROR.</li>
+<li>A done theme that still has open items is a WARN.</li>
+<li>An active theme with no items is an INFO.</li>
+</ul>
+</li>
+<li>
+<p><strong>roadmap.md.</strong> One block per active theme replaces the flat &quot;Initiatives&quot; table.
+Each block shows:</p>
+<ul>
+<li>the theme's goal;</li>
+<li>a progress line (&quot;4 of 7 items done&quot;);</li>
+<li>its open items, with status and owner;</li>
+<li>its specs and plans.</li>
+</ul>
+<p>Specs with no theme go in an &quot;Unthemed&quot; block, so the old view isn't lost.</p>
+</li>
+<li>
+<p><strong>status and board.</strong> Both can filter and group by theme. The board gets a theme
+column or swimlane, if that is cheap to add.</p>
+</li>
+<li>
+<p><strong>new-item and next-id.</strong> <code>new-item &quot;Title&quot; --theme T03</code> sets the field when the
+item is created, and <code>next-id T</code> is the new ID kind.</p>
+</li>
+<li>
+<p><strong>init and update.</strong> <code>init</code> adds the <code>themes.md</code> and <code>themes-archive.md</code> templates,
+and <code>update</code> adds them only if absent. Existing projects work unchanged: without a
+<code>themes.md</code>, the roadmap renders as it does today.</p>
+</li>
+<li>
+<p><strong>Site.</strong> <code>themes.md</code> gets a page under the Roadmap, or sits beside it in the
+sidebar.</p>
+</li>
+</ul>
+<h3 id="releases">Releases</h3>
+<p><strong>Definition.</strong> A release is a version of the project that ships at one moment, such as
+<code>0.9.0</code>. It answers &quot;what is in the next release?&quot;, &quot;is it ready?&quot; and &quot;what changed in
+0.9.0, and why does it matter?&quot;</p>
+<p><strong>Where it lives.</strong> <code>docs/releases.md</code>, one record per release, in the ledger format:</p>
+<pre><code>## R04. 0.9.0
+Status: planned · Added: 2026-10-11 · Target: 2026-10-20
+
+One or two sentences: what this release is for.
+</code></pre>
+<ul>
+<li><code>Status</code> is <code>planned</code>, <code>shipped</code> or <code>dropped</code>. A shipped release adds
+<code>Shipped: &lt;date&gt;</code>.</li>
+<li>IDs come from <code>next-id R</code>, and the file merges per record. Shipped releases stay in
+the file, or move to <code>releases-archive.md</code> like other closed records.</li>
+</ul>
+<p><strong>Scheduling work.</strong></p>
+<ul>
+<li>
+<p>A backlog item gains an optional <code>Release: R04</code> field: the release it is planned for.
+An item has at most one release, and an unscheduled item is allowed.</p>
+</li>
+<li>
+<p>Moving work to a later release is an edit to that field.</p>
+</li>
+<li>
+<p><code>new-item &quot;Title&quot; --release R04</code> sets it when the item is created.</p>
+</li>
+<li>
+<p><code>check</code>:</p>
+<ul>
+<li>An unknown release is an ERROR.</li>
+<li>A shipped release that still has open or in-progress items scheduled is a WARN:
+move them on or unschedule them.</li>
+<li>A planned release past its <code>Target:</code> is an INFO.</li>
+</ul>
+</li>
+<li>
+<p><strong>The roadmap's release view.</strong> For the next planned release:</p>
+<ul>
+<li>its target;</li>
+<li>progress (&quot;5 of 8 items done&quot;);</li>
+<li>the open items, with status, owner and theme;</li>
+<li>the gates still waiting on them.</li>
+</ul>
+<p>Later releases follow, then &quot;Unscheduled&quot;.</p>
+</li>
+</ul>
+<p><strong>Versioning guidance.</strong> This goes in the convention and the skill. It is guidance, not
+enforcement.</p>
+<ul>
+<li><strong>Pick a scheme and record it,</strong> e.g. <code>[releases] scheme = &quot;semver&quot;</code> in
+<code>docs/pmdocs.toml</code>, and say where the version lives (<code>version_file</code>, such as
+<code>pyproject.toml</code> or <code>package.json</code>).</li>
+<li><strong>What bumps what:</strong>
+<ul>
+<li>a breaking change is a major bump;</li>
+<li>a new capability is a minor bump;</li>
+<li>a fix is a patch;</li>
+<li>before 1.0, a breaking change is a minor bump.</li>
+</ul>
+</li>
+<li><strong>One bump per release, not per change.</strong> pm-framework's own rule: &quot;Bump <code>VERSION</code>
+once per release&quot;.</li>
+<li><strong>Tag names,</strong> such as <code>v0.9.0</code>.</li>
+<li><strong>Optional checks,</strong> if a <code>version_file</code> is configured:
+<ul>
+<li>a shipped release whose version doesn't match the version file is a WARN;</li>
+<li>a release that ships breaking work under a patch bump is an INFO.</li>
+</ul>
+</li>
+</ul>
+<p><strong>Release notes vs changelog.</strong> These are different documents:</p>
+<ul>
+<li>
+<p><strong>The changelog</strong> is complete and mechanical, for maintainers and upgraders. It lists
+every change in the release by item, with its decisions and gates, sorted under
+Added, Changed, Fixed and Removed. The tool can generate it from the closed items
+scheduled for the release.</p>
+</li>
+<li>
+<p><strong>The release notes</strong> are curated and written for the people who use the release:</p>
+<ul>
+<li>the highlights, and why they matter;</li>
+<li>what to do to upgrade (breaking changes, migrations);</li>
+<li>known issues, such as gates still waiting or work deferred to the next release.</li>
+</ul>
+<p>The notes are written at release time, by the agent with the user, using the
+changelog as their source. The tool drafts a skeleton but doesn't write the prose.</p>
+</li>
+<li>
+<p><strong>Shipping.</strong> A <code>release</code> command, or a skill workflow:</p>
+<ul>
+<li>checks that the release's items are closed, offering to move the rest on;</li>
+<li>generates its changelog section;</li>
+<li>drafts the release notes skeleton for the agent and user to fill in;</li>
+<li>sets <code>Status: shipped · Shipped: &lt;date&gt;</code>.</li>
+</ul>
+<p>Approving the notes is a gate.</p>
+</li>
+</ul>
+<h3 id="shared">Shared</h3>
+<ul>
+<li>Themes and releases cross: an item can have both, and the board and <code>status</code> can
+filter by either.</li>
+<li><strong>init and update.</strong> <code>init</code> adds the templates for both, and <code>update</code> adds them only
+if absent. Without <code>themes.md</code> or <code>releases.md</code>, every view renders as it does today.</li>
+</ul>
+<p>Done when:</p>
+<ul>
+<li>A project with neither file builds and checks exactly as before.</li>
+<li><strong>Themes:</strong> themes, item membership, spec membership and the roadmap grouping all
+work, with tests for each check rule above.</li>
+<li><strong>Releases:</strong>
+<ul>
+<li>scheduling, the check rules and the release view all work;</li>
+<li>a release's changelog is generated from its closed items;</li>
+<li>its release notes skeleton is drafted;</li>
+<li>the versioning guidance is in the convention.</li>
+</ul>
+</li>
+<li>A merge that edits two different themes, or two different releases, in parallel
+worktrees merges cleanly.</li>
+<li><code>claude-md-snippet.md</code> and <code>convention.md</code> describe both levels, and the snippet's
+capture-work rule offers a theme when a new item doesn't fit an existing one.</li>
+<li>pm-framework itself could record 0.9.0 this way, in place of its commit-message-only
+history.</li>
+</ul>
+<p>Open questions:</p>
+<ul>
+<li><strong>Themes:</strong>
+<ul>
+<li>Should an item be allowed several themes? The user leans no, to keep progress
+counts honest.</li>
+<li>Does the roadmap show done themes, collapsed, or hide them?</li>
+<li>Should an item that names a spec but no theme inherit <code>Theme:</code> from the spec, or
+should it always be explicit? The user leans explicit first, with inheritance
+added later if it proves tedious.</li>
+</ul>
+</li>
+<li><strong>Releases:</strong>
+<ul>
+<li>Should a release be keyed by an ID (<code>R04</code>) or by its version (<code>## 0.9.0</code>)? An ID
+survives renaming a release from 0.9.0 to 1.0.0; a version is what people say.</li>
+<li>Where do the changelog and notes live? <code>docs/changelog.md</code> plus one
+<code>docs/releases/0.9.0.md</code> per release, or both inside the release record?</li>
+<li>Does <code>release</code> tag in git, or leave that to the project's own release tooling, as
+pm-framework's <code>scripts/release.py</code> does?</li>
+<li>Does the roadmap lead with the release view or the theme view when both exist?</li>
+<li>Can a spec or plan be scheduled directly, or only through its items?</li>
+</ul>
+</li>
+</ul>
+<p>Deliberately not included:</p>
+<ul>
+<li>dates, owners or nesting at the theme level;</li>
+<li>release trains, branches per release, or deployment;</li>
+<li>a calendar.</li>
+</ul>
+<p>A release's <code>Target:</code> date is the only date either level carries.</p>
+<h2 id="b21-no-unclaim-command">B21. No unclaim command</h2>
+<p>Status: done · Change: added · Owner: claim-release · Added: 2026-10-11 · Source: user request · Theme: T04 · Release: R06 · Closed: 2026-10-11</p>
+<p>User: &quot;there's no unclaim command&quot;.</p>
+<p><strong>Problem.</strong> <code>claim Bnn</code> sets <code>Status: in-progress · Owner: &lt;branch&gt;</code>, but nothing undoes
+it. An agent that stops work, hands an item back, or claimed the wrong ID must edit the
+field line by hand. That means setting <code>Status</code> back (to <code>open</code>, or to <code>blocked</code> with
+its <code>Gate:</code>) and removing or keeping <code>Owner:</code>, and nothing guides either choice. Until
+someone does, <code>status</code>, the board and the SessionStart note keep showing a claim nobody
+holds, and <code>claim</code> from another worktree is refused. B18 was claimed at the start of its
+brainstorm (B20), so this happens in practice.</p>
+<p>Settled with the user (2026-10-11): &quot;claim --release would be better; unclaiming should
+leave a trace&quot;.</p>
+<p><strong>Shape:</strong></p>
+<ul>
+<li><code>uv run scripts/pmdocs.py claim Bnn --release</code> sets the item in this worktree's
+backlog back to <code>open</code>, removes <code>Owner:</code>, and leaves a dated trace. Like <code>claim</code>, it
+doesn't commit.</li>
+<li><strong>The trace</strong> is a field, <code>Released: 2026-10-11 (gates-board)</code>: the date and the
+owner who let it go. It is overwritten by the next release, and the history survives
+in git. Settled 2026-10-11, the user: &quot;the field&quot;.</li>
+<li><strong>Blocked items</strong> can be released too, since they are active on the board. They go to
+<code>open</code> and keep their <code>Gate:</code>, so the gate still says what the item waits on. Settled
+2026-10-11 (the user said yes to this).</li>
+<li><strong>Refusals:</strong>
+<ul>
+<li>an item that isn't in progress or blocked (open, done or dropped);</li>
+<li>an item claimed by a different owner, unless <code>--force</code> is given.</li>
+</ul>
+</li>
+<li>The convention's &quot;Several agents&quot; section, the skill's coordinate-agents workflow and
+the duties say when to release: stopping work, handing back, a wrong claim.</li>
+</ul>
+<p>Done when <code>claim --release</code> exists with tests for the refusals, the field line it
+writes and the trace, and the guidance names it.</p>
+<h2 id="b19-gates-board-polish">B19. Gates board polish</h2>
+<p>Status: done · Change: fixed · Owner: gates-polish · Added: 2026-10-11 · Source: TODO.md · Theme: T02 · Release: R06 · Closed: 2026-10-11</p>
+<p><strong>Progress:</strong></p>
+<ul>
+<li>Archived gate link: fixed 2026-10-11.</li>
+<li><code>For:</code> without an item ID: fixed 2026-10-11.</li>
+<li>Split-title gates in <code>Needs:</code>: declined 2026-10-11 (the user approved). The page
+already flags one ID used for two gates as a conflict. Blocking while either waits is
+the safe reading, and renumbering one of them is the real fix.</li>
+<li>Modifier clicks: fixed 2026-10-11.</li>
+<li>Tabs without the script: fixed 2026-10-11. The buttons are hidden until the script
+runs.</li>
+</ul>
+<p>Minor findings from the final review of the gates board (B15, pmdocs 0.8.0), left out of
+that release.</p>
+<ul>
+<li><strong>Archived gate link.</strong> A work card's &quot;blocked on Gnn&quot; falls back to <code>gates.html</code> when
+the gate has no card (answered, and beyond <code>recent</code>), even if the gate has moved to
+<code>gates-archive.html</code>. Link the archive page when the gate's winning copy is archived.</li>
+<li><strong><code>For:</code> without an item ID.</strong> <code>For: the release</code> shows nowhere on the gate card.
+Show the raw text as a plain tag when it names no <code>B</code> ID.</li>
+<li><strong>Split-title gates in <code>Needs:</code>.</strong> When one new ID is used for two different gates,
+<code>gate_columns</code> looks the gate up by key only, so a <code>Needs:</code> naming that ID blocks if
+either one is waiting. The page already flags the conflict; decide whether to block
+only when every gate with that ID is waiting.</li>
+<li><strong>Modifier clicks.</strong> The cross-link click handler also catches ctrl, meta and shift
+clicks, so &quot;open in new tab&quot; switches tabs in place. Return early when a modifier key
+is held.</li>
+<li><strong>Tabs without the script.</strong> Both views show without the page's script, but the Work
+and Gates buttons still show and do nothing. Hide them until the script runs, or make
+them plain links to the two sections.</li>
+</ul>
+<p>Done when each is fixed or deliberately declined, with a test for each fix.</p>
+<h2 id="b20-item-stage-while-its-spec-and-plan-are-written">B20. Item stage while its spec and plan are written</h2>
+<p>Status: done · Change: added · Owner: item-stage · Added: 2026-10-11 · Source: user request · Theme: T03 · Release: R06 · Closed: 2026-10-11</p>
+<p><strong>Settled 2026-10-11</strong> (the user chose the recommended options):</p>
+<ul>
+<li>the stage is <strong>derived and shown only</strong>, with no new statuses;</li>
+<li>items are <strong>claimed at the start of design</strong>.</li>
+</ul>
+<p><strong>Shipped 2026-10-11:</strong></p>
+<ul>
+<li><code>design_stage</code>/<code>item_stage</code> work out <code>executing</code>, <code>plan approved</code>, <code>spec approved</code> or
+<code>spec draft</code> from an item's specs and plans, for open, in-progress and blocked items.</li>
+<li>The roadmap shows it on item lines in both layouts, and the board as a card tag.</li>
+<li><code>status</code> leaves it out, because it reads only ledger files.</li>
+<li>The convention, skill, snippet and CLAUDE.md say to claim when design starts.</li>
+</ul>
+<p>User: &quot;a backlog item doesn't transit to 'in progress' when its spec is being written
+(fair, because maybe it won't be executed?). does that mean we need to differentiate
+backlog items from 'not started' and 'in progress' to 'not started', 'specced', 'ready
+to execute', 'executing'? feels too granular. maybe.&quot;</p>
+<p><strong>Problem.</strong> An item's status says nothing about where its design stands. An open item
+might have no spec, a spec being brainstormed, an approved spec or an approved plan,
+and the backlog, roadmap and board show all four the same way. Practice also varies:
+the gates board's B15 stayed <code>open</code> while its spec was written, but B18 was claimed
+(<code>in-progress</code>) as soon as its brainstorm began (2026-10-11).</p>
+<p><strong>Most of the stage is already recorded.</strong> Each spec and plan has a <code>status:</code>, and
+<code>attach_specs</code> already finds an item's specs and plans for the board. A stage could be
+<strong>derived</strong> instead of adding item statuses:</p>
+<ul>
+<li>no spec;</li>
+<li>a draft spec (&quot;specced&quot;);</li>
+<li>an approved spec;</li>
+<li>an approved plan (&quot;ready to execute&quot;);</li>
+<li>an in-progress plan or item (&quot;executing&quot;).</li>
+</ul>
+<p>Options:</p>
+<ol>
+<li><strong>Derived stage, shown only.</strong> The board and roadmap show the stage next to <code>open</code>
+(for example &quot;open · spec approved&quot;), and statuses stay as they are. Nothing new to
+keep in sync.</li>
+<li><strong>New item statuses</strong> (<code>specced</code>, <code>ready</code>, …). These are explicit, but they're one
+more thing to keep true and they duplicate spec and plan status. The user: &quot;feels too
+granular. maybe.&quot;</li>
+<li><strong>Guidance only.</strong> Say when to claim an item: at the start of design, or at the start
+of execution. The board's In progress column then means one thing.</li>
+</ol>
+<p>Open questions:</p>
+<ul>
+<li>Does claiming an item for design (brainstorm, spec) belong in In progress, or should
+claims wait for execution? A claim also prevents two agents designing the same item.</li>
+<li>If the stage is derived, which views show it: the board card, the roadmap, <code>status</code>?</li>
+<li>Does B18's release view want the stage, so &quot;2 of 5 done&quot; can also show &quot;3 of 5
+planned&quot;?</li>
+</ul>
+<p>Done when the open questions are settled with the user and the chosen option ships with
+tests, or it's declined with the reason recorded here.</p>
+<h2 id="b22-ship-a-release-changelog-release-notes-version-checks">B22. Ship a release: changelog, release notes, version checks</h2>
+<p>Status: done · Change: added · Owner: master · Added: 2026-10-11 · Source: B18 · Theme: T03 · Release: R06 · Closed: 2026-10-12</p>
+<p>Spec 2 of B18, split out when spec 1 shipped in 0.9.0. The user wanted releases to
+include &quot;release notes (slightly different semantically from a changelog)&quot;. Spec 1 left
+shipping as a hand edit (<code>Status: shipped · Shipped: &lt;date&gt;</code>); this item adds the
+workflow. B18's &quot;Releases&quot; section has the full design notes. In short:</p>
+<ul>
+<li><strong>Changelog:</strong> complete and mechanical, for maintainers and upgraders. It lists every
+change in the release by item, with its decisions and gates, under Added, Changed,
+Fixed and Removed, and it is generated from the release's closed items.</li>
+<li><strong>Release notes:</strong> curated, for the people using the release. Highlights and why they
+matter, upgrade steps (breaking changes, migrations), and known issues (waiting gates,
+work deferred). Written at release time by the agent with the user, from the
+changelog; the tool drafts a skeleton. Approving the notes is a gate.</li>
+<li><strong>Shipping a release</strong> (a command or a skill workflow):
+<ul>
+<li>checks the release's items are closed, offering to move the rest on;</li>
+<li>generates its changelog section;</li>
+<li>drafts the notes skeleton;</li>
+<li>sets <code>Status: shipped · Shipped: &lt;date&gt;</code>.</li>
+</ul>
+</li>
+<li><strong>Version-file checks:</strong> with a configured version file, a shipped release whose
+version doesn't match it is a WARN.</li>
+</ul>
+<p>Open questions, carried from B18:</p>
+<ul>
+<li>Where do the changelog and notes live? <code>docs/changelog.md</code> plus one
+<code>docs/releases/&lt;version&gt;.md</code> per release, or both inside the release record?</li>
+<li>Does shipping tag in git, or leave that to the project's own tooling, as
+pm-framework's <code>scripts/release.py</code> does?</li>
+</ul>
+<p>Both are settled in D18.</p>
+<p><strong>Progress:</strong></p>
+<ul>
+<li>Design: spec and plan approved 2026-10-11.</li>
+<li>Tool, guidance and this repo's <code>[releases]</code>: merged to master 2026-10-12.</li>
+<li>0.10.0 shipped through it: 2026-10-12.</li>
+</ul>
+<p>Done when pm-framework ships 0.10.0 with it: a generated changelog, approved release
+notes, and the release record marked shipped by the workflow.</p>
+<h2 id="b25-a-raw-text-tag-in-markdown-swallows-the-rest-of-the-page">B25. A raw-text tag in Markdown swallows the rest of the page</h2>
+<p>Status: done · Change: fixed · Owner: master · Added: 2026-10-13 · Source: user report · Theme: T02 · Release: R06 · Closed: 2026-10-13</p>
+<p>User: &quot;trying to view the gates from the board doesn't work. i see a board (in [a project]),
+it has 4 gates, but clicking the 'gates' button does nothing&quot;.</p>
+<p><strong>Cause.</strong> A backlog note in that project quoted a test name containing a bare <code>&lt;style&gt;</code>. Raw HTML
+passes through the renderer, and a browser reads everything after an opening <code>&lt;style&gt;</code>
+(or <code>&lt;script&gt;</code>, <code>&lt;textarea&gt;</code>, <code>&lt;title&gt;</code> and the like) as that element's text until its
+closing tag. With none, the rest of the page vanished: the Gates view and the board's
+script, so the button had nothing to switch to. The site's backlog page was cut short too.</p>
+<p><strong>Fix.</strong> <code>render_body</code> shows those tags as text: inline as escaped text, a block as a
+code block. Other raw HTML (<code>&lt;details&gt;</code>, comments) still passes through. Turning raw HTML
+off would have broken the template markers and pages that use <code>&lt;details&gt;</code>.</p>
+<p>Done when a quoted raw-text tag renders as text, with a test, and that project's backlog
+renders whole (checked 2026-10-13 against its backlog, in memory).</p>
+<h2 id="b26-name-the-gates-page-gates-in-the-sidebar-and-link-it-from-the-board">B26. Name the gates page Gates in the sidebar and link it from the board</h2>
+<p>Status: done · Change: changed · Owner: master · Added: 2026-10-13 · Source: user report · Theme: T02 · Release: R07 · Closed: 2026-10-13</p>
+<p>User: &quot;is there no link the generated gates.html in the sidebar? i can open it manually,
+i can view hates on the board, but this feels like a miss&quot;. The link was there, labelled
+with the page's title, &quot;Waiting on you&quot;, which nothing tied to gates; the board's header
+linked only the roadmap. Settled with the user 2026-10-13: &quot;name it gates&quot;.</p>
+<ul>
+<li>The sidebar names the gates page &quot;Gates&quot; whatever its title (<code>NAV_LABELS</code>); the page
+keeps its own title and heading.</li>
+<li>The board's header links the gates page after the roadmap, when there is one.</li>
+</ul>
+<p>Done when both show, with a test each.</p>
+<h2 id="b27-status-line-the-current-item-the-next-one-or-the-releases-state">B27. Status line: the current item, the next one, or the release's state</h2>
+<p>Status: done · Owner: master · Added: 2026-11-27 · Source: user request · Theme: T03 · Release: R08 · Change: added · Closed: 2026-11-28</p>
+<p>Design: <a href="superpowers/specs/2026-11-27-status-line-design.html">spec</a>, review in G04.</p>
+<p>User: &quot;optional hooks that can be installed in a project that show the current claimed
+backlog item, current release, or next backlog item (if none is claimed). this should
+show both the id of the item (example b10) and its name (i.e. b10 doc-root edge cases).
+that way the user always knows the status of the current item, or what the next item
+is. if all backlog items in a release are done, it should show ready for release, and
+so on&quot;</p>
+<ul>
+<li><strong>Optional, per project.</strong> Off unless installed; a project that doesn't opt in is
+unaffected.</li>
+<li><strong>What it shows, in order of precedence:</strong>
+<ul>
+<li>the claimed item, as ID and title (<code>B10 Doc-root edge cases</code>), with its status;</li>
+<li>with nothing claimed, the next item to take;</li>
+<li>the current release (<code>R08 0.12.0</code>) and how far along it is;</li>
+<li>&quot;ready for release&quot; when every item scheduled in the current release is closed;</li>
+<li>and so on for the other states (nothing open, a gate waiting on the user).</li>
+</ul>
+</li>
+<li><strong>Open:</strong>
+<ul>
+<li>the vehicle: a Claude Code status line (<code>statusLine</code> in <code>.claude/settings.json</code>), a
+hook that prints at session start or each prompt, or both;</li>
+<li>which release is &quot;current&quot; (the earliest planned one?);</li>
+<li>what &quot;next item&quot; means before B12 gives priorities: file order, the current
+release's items first, or both;</li>
+<li>whose claim counts when several agents hold one (this worktree's <code>Owner:</code>?);</li>
+<li>how long titles are shortened, and whether it stays fast enough to run every turn.</li>
+</ul>
+</li>
+<li>Done when <code>install-hooks</code> can install it, it shows each state above, the skill
+documents it, and tests cover each state.</li>
+</ul>
 
 </main>
 </div>

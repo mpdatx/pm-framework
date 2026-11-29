@@ -6,7 +6,7 @@ import sys
 import pytest
 
 import pmdocs
-from helpers import HOOK, TOOL, commit_all, git, has, run_cli, write
+from helpers import TOOL, commit_all, git, has, run_cli, vendor_hooks, write
 
 ARCH = "---\ntitle: Architecture\n---\n\n# Architecture\n"
 
@@ -24,10 +24,7 @@ def doc_root(repo, rel, title, maps='[[map]]\npaths = ["src/**"]\npages = ["docs
 def vendor(root):
     """Copy the tool and hook into a doc root, as the skill's init does."""
     write(root, "scripts/pmdocs.py", TOOL.read_text(encoding="utf-8"))
-    hook = root / "scripts" / "hooks" / "pre-commit"
-    hook.parent.mkdir(parents=True, exist_ok=True)
-    hook.write_bytes(HOOK.read_bytes())
-    hook.chmod(0o755)
+    vendor_hooks(root)
 
 
 @pytest.fixture
@@ -368,3 +365,18 @@ def test_single_root_messages_are_unprefixed(repo):
     write(repo, "TODO.md", "- an idea\n")
     stop = json.loads(run_vendored(repo, repo, "hook", "stop").stdout)
     assert stop["systemMessage"].startswith("pmdocs: ")
+
+
+def test_install_warns_when_the_shared_dispatcher_lacks_merge_hooks(mono):
+    # Review Focus: core.hooksPath points at a 0.4 doc root's hooks, which have no wrappers
+    foo, bar = doc_root(mono, "apps/foo", "foo"), doc_root(mono, "apps/bar", "bar")
+    vendor(foo)
+    vendor(bar)
+    for name in ("pre-merge-commit", "post-merge", "post-rewrite", "merge-ledger"):
+        (foo / "scripts/hooks" / name).unlink()
+    git(mono, "config", "core.hooksPath", "apps/foo/scripts/hooks")
+    msgs = pmdocs.install_hooks(bar)
+    assert any("apps/foo/scripts/hooks lacks" in m and "update the doc root at apps/foo" in m for m in msgs)
+    assert any("pmdocs-ledger not configured" in m for m in msgs)
+    assert pmdocs.git(mono, "config", "--get", "merge.pmdocs-ledger.driver", check=False).strip() == ""
+    assert pmdocs.git(mono, "config", "--get", "merge.pmdocs-generated.driver").strip() == "true"

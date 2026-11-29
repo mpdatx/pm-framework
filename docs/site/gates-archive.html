@@ -49,16 +49,35 @@ img,svg{max-width:100%}
 <nav class="side"><a class="site" href="index.html">pm-framework</a>
 <ul>
 <li><a href="index.html">Overview</a><ul class="children"><li><a href="install.html">Install</a></li></ul></li>
-<li><a href="gates.html">Waiting on you</a></li>
+<li><a href="gates.html">Gates</a></li>
 <li><a href="roadmap.html">Roadmap</a></li>
+<li><a href="board.html">Board</a></li>
+<li><a href="themes.html">Themes</a></li>
+<li><a href="releases.html">Releases</a><ul class="children"><li><a href="releases/0.12.0.html">pm-framework 0.12.0</a></li><li><a href="releases/0.11.0.html">pm-framework 0.11.0</a></li><li><a href="releases/0.10.0.html">pm-framework 0.10.0</a></li></ul></li>
+<li><a href="changelog.html">Changelog</a></li>
 <li><a href="backlog.html">Backlog</a></li>
 <li><a href="product.html">Product</a></li>
 <li><a href="architecture.html">Architecture</a></li>
 <li><a href="decisions.html">Decisions</a></li>
 </ul>
 <h2>Specs</h2><ul>
+<li><a href="superpowers/specs/2026-11-27-status-line-design.html">Status line — the current item, the next one, or the release&#x27;s state</a></li>
+<li><a href="superpowers/specs/2026-10-11-themes-releases-design.html">Themes and releases — planning levels above the backlog</a></li>
+<li><a href="superpowers/specs/2026-10-11-ship-release-design.html">Shipping a release — changelog, release notes, version checks</a></li>
+<li><a href="superpowers/specs/2026-10-10-kanban-board-design.html">Kanban board — a live view of the workspace</a></li>
+<li><a href="superpowers/specs/2026-10-10-gates-board-design.html">Gates board — what waits on the user, at a glance</a></li>
+<li><a href="superpowers/specs/2026-10-09-several-agents-design.html">Several agents at once — claims, IDs and merges</a></li>
 <li><a href="superpowers/specs/2026-10-02-doc-roots-design.html">Doc roots — project-docs in subfolders and monorepos</a></li>
 <li><a href="superpowers/specs/2026-09-30-project-docs-design.html">project-docs — a portable documentation and work-status convention</a></li>
+</ul>
+<h2>Plans</h2><ul>
+<li><a href="superpowers/plans/2026-11-27-status-line.html">Status line — implementation plan</a></li>
+<li><a href="superpowers/plans/2026-10-11-themes-releases.html">Themes and releases — implementation plan</a></li>
+<li><a href="superpowers/plans/2026-10-11-ship-release.html">Shipping a release — implementation plan</a></li>
+<li><a href="superpowers/plans/2026-10-11-gates-board.html">Gates board — implementation plan</a></li>
+<li><a href="superpowers/plans/2026-10-10-kanban-board.html">Kanban board (pmdocs 0.7.0)</a></li>
+<li><a href="superpowers/plans/2026-10-09-several-agents-merges.html">Several agents, release 1 — merges (pmdocs 0.5.0)</a></li>
+<li><a href="superpowers/plans/2026-10-09-several-agents-coordination.html">Several agents, release 2 — coordination (pmdocs 0.6.0)</a></li>
 </ul>
 <h2>The skill</h2><ul>
 <li><a href="extra/skill/project-docs/SKILL.html">project-docs</a></li>
@@ -76,7 +95,62 @@ img,svg{max-width:100%}
 <main>
 <h1>Gates archive</h1>
 <p class="summary">Answered and dropped gates, with their verdicts, oldest first.</p>
+<details class="toc"><summary>On this page</summary><ul><li class="l2"><a href="#g01-approve-the-several-agents-spec-b14">G01. Approve the several-agents spec (B14)?</a></li><li class="l3"><a href="#verdicts">Verdicts</a></li><li class="l2"><a href="#g02-approve-the-release-notes-for-0100">G02. Approve the release notes for 0.10.0</a></li><li class="l3"><a href="#verdicts-1">Verdicts</a></li><li class="l2"><a href="#g03-approve-the-release-notes-for-0110">G03. Approve the release notes for 0.11.0</a></li><li class="l3"><a href="#verdicts-2">Verdicts</a></li><li class="l2"><a href="#g04-does-the-status-line-spec-say-what-you-want">G04. Does the status line spec say what you want?</a></li><li class="l3"><a href="#verdicts-3">Verdicts</a></li><li class="l2"><a href="#g05-approve-the-release-notes-for-0120">G05. Approve the release notes for 0.12.0</a></li><li class="l3"><a href="#verdicts-4">Verdicts</a></li></ul></details>
 
+<h2 id="g01-approve-the-several-agents-spec-b14">G01. Approve the several-agents spec (B14)?</h2>
+<p>Status: answered · Asked: 2026-10-09 · For: B14 · Needs: the spec read end to end</p>
+<p>Setup: read <code>docs/superpowers/specs/2026-10-09-several-agents-design.md</code>, especially
+Rules, Decisions to record, Delivery and Open questions.
+Passes if: the rules and the three-release split are right, and the two open questions
+have answers (or &quot;take the recommendations&quot;).
+Evidence: the spec; the git 2.30 probe of merge drivers and <code>pre-merge-commit</code> it cites.</p>
+<h3 id="verdicts">Verdicts</h3>
+<ul>
+<li>2026-10-09 — &quot;take the recommendations&quot; — pass. Checked: the spec as committed in 68938ae; the recommendations taken are <code>claim</code> does not commit, and <code>new-item &quot;Title&quot;</code> is added in release 2.</li>
+</ul>
+<h2 id="g02-approve-the-release-notes-for-0100">G02. Approve the release notes for 0.10.0</h2>
+<p>Status: answered · Asked: 2026-10-12 · For: R06 · Needs: the notes drafted from R06's items</p>
+<p>Setup: read <code>docs/releases/0.10.0.md</code> (or <code>docs/site/releases/0.10.0.html</code> after a build).
+Passes if: the highlights, upgrade steps and known issues are right and say what users
+of 0.10.0 need; B20 and B21 counted as Added is right.
+Evidence: <code>docs/releases/0.10.0.md</code>; R06's items B19–B22 and B25.</p>
+<h3 id="verdicts-1">Verdicts</h3>
+<ul>
+<li>2026-10-13 — &quot;approve&quot; — pass. Checked: the notes as committed in the B25 fix, with
+B25's highlight added; B20 and B21 as Added.</li>
+</ul>
+<h2 id="g03-approve-the-release-notes-for-0110">G03. Approve the release notes for 0.11.0</h2>
+<p>Status: answered · Asked: 2026-10-16 · For: R07 · Needs: the notes drafted from R07's items</p>
+<p>Setup: read <code>docs/releases/0.11.0.md</code> (or <code>docs/site/releases/0.11.0.html</code> after a build).
+Passes if: the highlight, upgrade step and known issues are right; B26 counted as
+Changed, and B12 and B16 moved to R08, are right.
+Evidence: <code>docs/releases/0.11.0.md</code>; R07's item B26; R08 in <code>docs/releases.md</code>.</p>
+<h3 id="verdicts-2">Verdicts</h3>
+<ul>
+<li>2026-10-16 — &quot;approve&quot; — pass. Checked: the notes as committed with G03; B26 as
+Changed; B12 and B16 in R08.</li>
+</ul>
+<h2 id="g04-does-the-status-line-spec-say-what-you-want">G04. Does the status line spec say what you want?</h2>
+<p>Status: answered · Asked: 2026-11-27 · For: B27 · Needs: the spec read</p>
+<p>Setup: read <code>docs/superpowers/specs/2026-11-27-status-line-design.md</code>.
+Passes if: the states, wording and scope are what you want; the plan is written from it.
+Evidence: the spec.</p>
+<h3 id="verdicts-3">Verdicts</h3>
+<ul>
+<li>2026-11-27 — &quot;we should show the counts in ready for release (i.e. ready for release, 5 done or ready for release, 4 done, 1 dropped).&quot; — fail: changes requested; spec revised, asked again. Checked: spec read.</li>
+<li>2026-11-27 — &quot;approve&quot; — pass. Checked: the revised spec, with counts in &quot;ready for release&quot;.</li>
+</ul>
+<h2 id="g05-approve-the-release-notes-for-0120">G05. Approve the release notes for 0.12.0</h2>
+<p>Status: answered · Asked: 2026-11-28 · For: R08 · Needs: the notes drafted from R08's items</p>
+<p>Setup: read <code>docs/releases/0.12.0.md</code> (or <code>docs/site/releases/0.12.0.html</code> after a build).
+Passes if: the highlight, upgrade step and known issues are right; B27 counted as
+Added, and B12 and B16 moved to R09, are right.
+Evidence: <code>docs/releases/0.12.0.md</code>; R08's item B27; R09 in <code>docs/releases.md</code>.</p>
+<h3 id="verdicts-4">Verdicts</h3>
+<ul>
+<li>2026-11-29 — &quot;approve as written&quot; — pass. Checked: the notes as committed in e51f88a
+(upgrade step: update adds <code>[status] line = false</code>); B27 as Added; B12 and B16 in R09.</li>
+</ul>
 
 </main>
 </div>

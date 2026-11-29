@@ -32,9 +32,9 @@ def proj(tmp_path):
                        ("core.autocrlf", "false"), ("commit.gpgsign", "false")]:
         git(r, "config", key, value)
     set_version(r, "0.1.0")
-    write(r, "tool/hooks/pre-commit", "#!/bin/sh\n")
-    write(r, "skill/project-docs/assets/hooks/pre-commit", "#!/bin/sh\n")
-    write(r, "scripts/hooks/pre-commit", "#!/bin/sh\n")
+    for name in ("pre-commit", "pre-merge-commit", "post-merge", "post-rewrite", "post-checkout", "merge-ledger"):
+        for base in ("tool/hooks", "skill/project-docs/assets/hooks", "scripts/hooks"):
+            write(r, f"{base}/{name}", "#!/bin/sh\n")
     write(r, "skill/project-docs/SKILL.md", "---\nname: project-docs\n---\n")
     shutil.copyfile(REPO / "scripts" / "sync_assets.py", r / "scripts" / "sync_assets.py")
     write(r, ".gitignore", ".release/\n")

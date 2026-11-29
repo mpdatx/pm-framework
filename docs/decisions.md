@@ -133,3 +133,113 @@ project self-contained and makes "which docs are stale" unambiguous.
 **Consequences.** A shared library is documented by the doc root that contains it, not
 by its users. A repository-wide view across doc roots is out of scope for now. A doc root
 at the repo top behaves exactly as before.
+
+## D12. Generated files merge as "ours" and are rebuilt
+
+**Context.** `docs/site/` and `docs/roadmap.md` are committed and rebuilt by every
+commit, so any two branches that touch docs both change them and every such merge
+stopped on conflicts in HTML that nobody should resolve by hand.
+**Decision.** A git merge driver, `pmdocs-generated`, keeps our side and reports success;
+the site is rebuilt right after the merge (D15). `install-hooks` configures it in the
+clone, and `.gitattributes` assigns it to the generated paths.
+**Why.** Not stop committing the site: it is read straight from the repository without
+building, which was the original design. Not `merge=union`: it corrupts HTML. Keeping ours
+is safe because the rebuild replaces it with the right content.
+**Consequences.** Between the merge and the rebuild the generated files are stale; the
+rebuild is committed with the merge or staged for the next commit. A clone without the
+driver config merges them as text, as before.
+
+## D13. Ledger files merge per record with a pmdocs driver
+
+**Context.** Every agent appends to the end of `docs/backlog.md`, `decisions.md` and
+`gates.md`, so two parallel appends always conflicted, and the hook's archive move
+rewrites both the backlog and its archive.
+**Decision.** `pmdocs-ledger` merges these files record by record (`merge-ledger`):
+different records, added or changed on either side, merge cleanly; only a record changed
+differently on both sides conflicts, and only that record is marked. The same new ID with
+different text is kept twice and left to the duplicate check, with a `renumber` hint.
+**Why.** Not `merge=union` for the backlog: a status line changed on both sides would be
+kept twice, silently. Not hand-merging: every parallel append conflicts. The driver never
+renumbers, because it cannot know which references on each side meant which item. A line
+merge remains the fallback, so a failure never loses a side.
+**Consequences.** Text outside any record in a ledger file makes the driver fall back to a
+line merge. `TODO.md` uses git's `union`, since it is append-only for agents (D06).
+
+## D14. Shared state lives in the git common dir
+
+**Context.** Agents in several worktrees of one clone each counted the next ID from their
+own checkout, so two of them took the same number, and nothing showed one agent what
+another had started.
+**Decision.** Shared state lives in the git common dir. ID reservations go there
+(`pmdocs/ids.json`, updated under an `O_EXCL` lock): shared by every worktree, not
+committed, no service. Claims are not stored there; they are read from the worktrees' own
+files, so they can't go stale or disagree with the backlog.
+**Why.** The common dir is the one place every worktree of a clone can write without a
+commit or a running process. A reservation must survive until the ID is committed
+somewhere, which only a file outside the working trees does. A claim already has a home,
+the item's `Owner:`, and a second copy would drift from it.
+**Consequences.** Reservations are never released, so an ID taken and not used is a gap.
+Agents in another clone are covered only by the merge-time duplicate check. A corrupt
+`ids.json` is an error naming the file, not a reset that could hand out reserved IDs again.
+
+## D15. Merges are checked but not fixed
+
+**Context.** The hook used to return early during a merge, so a merge commit could
+introduce a duplicate ID, a dangling reference or conflict markers unchecked, with
+whatever generated files the merge left.
+**Decision.** During a merge, validation and the site rebuild run, but the automatic
+fixes (archive moves, frontmatter) do not; they wait for the next ordinary commit. A
+conflicted merge is checked by pre-commit; an automatic merge by `pre-merge-commit`, which
+only checks; `post-merge` and `post-rewrite` rebuild and stage the site. Rebase,
+cherry-pick and revert still skip the hook.
+**Why.** An ERROR on a merge has one right answer, but rewriting the merge result under
+the user is surprising. Files staged by `pre-merge-commit` do not reach an automatic
+merge commit (git 2.30), so the rebuild belongs after the merge.
+**Consequences.** After an automatic merge the rebuilt site is staged for the next
+commit, not part of the merge commit; the tool says so.
+
+## D16. The board is local and never committed
+
+**Context.** B13 wants a board kept open while several agents work. The site is built
+from the index on each commit, so a committed board shows only committed state, and a
+claim an agent hasn't committed would be invisible.
+**Decision.** The board is written to `docs/site/board.html` in every worktree of the
+clone whose own `pmdocs.toml` has the board on (a worktree on an older pmdocs would
+delete the file as a stale page and then fail to stage it), ignored through a generated
+`docs/site/.gitignore` and the clone's `info/exclude`,
+and rebuilt by the hooks that already run (post-edit, pre-commit, post-merge,
+post-rewrite and a new post-checkout) plus the `board` command. It is never committed.
+**Why.** It must show uncommitted claims in every worktree, which only a page written
+outside the commit can. One copy per worktree keeps the site's relative "Board" link
+working from `file://` in any checkout.
+**Consequences.** The sidebar link is dead on a code host. Every worktree holds a copy,
+rewritten on each rebuild. A human editing the backlog outside Claude isn't seen until
+the next hook or `board` run. Turning the board off removes it on the next `build`.
+
+## D17. Themes and releases keep no archive; specs take their theme from their items
+
+**Context.** B18 adds two planning levels above the backlog. The backlog and gates each
+have an archive file, and the B18 draft gave specs a `theme:` of their own.
+**Decision.** `docs/themes.md` and `docs/releases.md` keep closed records in the file,
+like `decisions.md`. A spec's themes and releases are those of the items in its
+`backlog:` list, and a plan follows its spec.
+**Why.** There are only ever a handful of themes and releases, and the closed ones are
+the history these levels exist to show. A spec's own `theme:` would be a second place to
+keep in sync with its items' fields, and would need a mismatch rule.
+**Consequences.** A spec with no items, or whose items have no theme, is listed under
+"Unthemed specs". Items are the only thing scheduled.
+
+## D18. The changelog is generated, release notes are pages, and pmdocs never tags
+
+**Context.** B22 adds shipping a release. A changelog can be written at ship time or
+generated; notes can live in the release record or on their own page; shipping could tag.
+**Decision.** `build` generates `docs/changelog.md` from shipped releases and their done
+items, like the roadmap. Notes are one page per release under `docs/releases/`. `ship`
+writes the records and stops; tagging and publishing stay with each project's own
+release tooling.
+**Why.** One source of truth: the changelog comes from the items, history included, and
+editing an old item corrects its old entry. Curated prose stays out of the ledger file,
+so `releases.md` keeps merging record by record. Projects tag and publish in their own
+ways (this one squashes to a public branch), so a tag from pmdocs would be wrong for many.
+**Consequences.** A hand-written `docs/changelog.md` is an ERROR until it is moved. Items
+carry an optional `Change:`. A project ships, commits, then tags.

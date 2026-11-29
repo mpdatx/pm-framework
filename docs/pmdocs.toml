@@ -13,6 +13,14 @@ specs = "docs/superpowers/specs"
 plans = "docs/superpowers/plans"
 exclude = []
 
+[board]
+enabled = true
+
+# The version pmdocs ships as (B22): `ship` and `check` compare it with docs/releases.md.
+[releases]
+version_file = "tool/pmdocs.py"
+version_pattern = 'VERSION = "(.+)"'
+
 [[map]]
 paths = ["tool/**", "scripts/sync_assets.py", "scripts/release.py", "install.py"]
 pages = ["docs/architecture.md"]
@@ -24,3 +32,6 @@ pages = ["docs/product.md"]
 [coverage]
 include = ["tool/**", "skill/**", "scripts/**", "install.py"]
 exclude = ["scripts/pmdocs.py", "scripts/hooks/**", "skill/project-docs/assets/pmdocs.py", "skill/project-docs/assets/hooks/**", "skill/project-docs/assets/gitattributes"]
+
+[status]
+line = true

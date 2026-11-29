@@ -103,7 +103,7 @@ def test_sidebar_puts_gates_after_overview_and_archives_last(repo):
     write(repo, "docs/backlog-archive.md", "---\ntitle: Backlog archive\n---\n")
     pmdocs.build(pmdocs.load_config(repo))
     o = outline((repo / "docs/site/index.html").read_text(encoding="utf-8"))
-    assert o[:4] == ["Demo", "Waiting on you", "Roadmap", "Backlog"]
+    assert o[:4] == ["Demo", "Gates", "Roadmap", "Backlog"]  # named Gates whatever its title (B26)
     assert o[-3:] == ["---", "Backlog archive", "Gates archive"]
 
 

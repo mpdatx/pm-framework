@@ -1,15 +1,14 @@
 import json
+import shutil
 
 import pytest
 
 import pmdocs
-from helpers import HOOK, git, run_cli, write
+from helpers import git, run_cli, vendor_hooks, write
 
 
 def vendored(repo):
-    hook = repo / "scripts" / "hooks" / "pre-commit"
-    hook.parent.mkdir(parents=True, exist_ok=True)
-    hook.write_bytes(HOOK.read_bytes())
+    vendor_hooks(repo)
     return repo
 
 
@@ -89,9 +88,7 @@ def subfolder_project(repo):
     sub = repo / "apps" / "foo"
     write(sub, "docs/pmdocs.toml", '[site]\ntitle = "foo"\n')
     write(sub, "docs/index.md", "---\ntitle: Foo\n---\n")
-    hook = sub / "scripts" / "hooks" / "pre-commit"
-    hook.parent.mkdir(parents=True, exist_ok=True)
-    hook.write_bytes(HOOK.read_bytes())
+    vendor_hooks(sub)
     return sub
 
 
@@ -137,3 +134,78 @@ def test_cli_install(repo):
     r = run_cli(repo, "install-hooks")
     assert r.returncode == 0, r.stderr
     assert "core.hooksPath -> scripts/hooks" in r.stdout
+
+
+def config(repo, key):
+    return git(repo, "config", "--get", key).strip()
+
+
+def test_install_configures_both_merge_drivers(repo):
+    vendored(repo)
+    pmdocs.install_hooks(repo)
+    assert config(repo, "merge.pmdocs-generated.driver") == "true"
+    assert config(repo, "merge.pmdocs-ledger.driver") == (
+        'f="$(git rev-parse --show-toplevel)/scripts/hooks/merge-ledger"; '
+        'if [ -f "$f" ]; then sh "$f" %O %A %B %P; '
+        'else echo "pmdocs: $f is missing; merging" %P "line by line" >&2; '
+        'git merge-file -L ours -L base -L theirs %A %O %B; fi')
+
+
+def test_an_absolute_hooks_path_is_used_as_is(repo, tmp_path):
+    vendored(repo)
+    hooks = tmp_path / "shared hooks"
+    shutil.copytree(repo / "scripts/hooks", hooks)
+    pmdocs.set_merge_drivers(repo, hooks.as_posix())
+    driver = config(repo, "merge.pmdocs-ledger.driver")
+    assert driver.startswith(f'f="{hooks.as_posix()}/merge-ledger"; ') and "show-toplevel" not in driver
+
+
+def test_the_ledger_script_path_is_quoted_for_sh_and_git():
+    # git turns %% into % before sh sees it; sh's "…" needs \ before " $ ` \
+    assert pmdocs.ledger_script('/h/a%b"$c') == '"/h/a%%b\\"\\$c/merge-ledger"'
+
+
+def test_install_stages_every_hook_script_executable(repo):
+    vendored(repo)
+    pmdocs.install_hooks(repo)
+    modes = git(repo, "ls-files", "-s", "--", "scripts/hooks")
+    for name in pmdocs.GIT_HOOK_FILES:
+        assert "100755" in next(l for l in modes.splitlines() if l.endswith("/" + name)), name
+
+
+def test_status_reports_the_merge_drivers(repo):
+    vendored(repo)
+    assert "merge drivers: missing" in pmdocs.hooks_status(repo)
+    pmdocs.install_hooks(repo)
+    assert "merge drivers: configured" in pmdocs.hooks_status(repo)
+
+
+def test_uninstall_removes_the_merge_drivers(repo):
+    vendored(repo)
+    pmdocs.install_hooks(repo)
+    pmdocs.uninstall_hooks(repo)
+    assert pmdocs.git(repo, "config", "--get-regexp", "^merge\\.pmdocs", check=False).strip() == ""
+
+
+def test_install_warns_when_its_own_merge_hooks_are_missing(repo):
+    vendored(repo)
+    (repo / "scripts/hooks/post-merge").unlink()
+    assert any("post-merge" in m and "re-vendor" in m for m in pmdocs.install_hooks(repo))
+
+
+def test_install_skips_the_ledger_driver_when_its_script_is_missing(repo):
+    vendored(repo)
+    (repo / "scripts/hooks/merge-ledger").unlink()
+    msgs = pmdocs.install_hooks(repo)
+    assert any("pmdocs-ledger not configured" in m for m in msgs)
+    assert pmdocs.git(repo, "config", "--get", "merge.pmdocs-ledger.driver", check=False).strip() == ""
+    assert config(repo, "merge.pmdocs-generated.driver") == "true"
+    assert "merge drivers: missing" in pmdocs.hooks_status(repo)
+
+
+def test_reinstall_removes_the_ledger_driver_when_its_script_went_missing(repo):
+    vendored(repo)
+    pmdocs.install_hooks(repo)
+    (repo / "scripts/hooks/merge-ledger").unlink()
+    pmdocs.install_hooks(repo)
+    assert pmdocs.git(repo, "config", "--get", "merge.pmdocs-ledger.driver", check=False).strip() == ""
